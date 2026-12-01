@@ -1,0 +1,217 @@
+{
+  "users": {
+    "google-sub-demo-001": {
+      "user_id": "google-sub-demo-001",
+      "name": "Demo User",
+      "created_at": "2026-11-28T10:00:00Z",
+      "last_login_at": "2026-11-30T09:00:00Z"
+    }
+  },
+  "orders": {
+    "ORD-1001": {
+      "order_id": "ORD-1001",
+      "customer_id": "CUST-501",
+      "customer_tier": "gold",
+      "order_date": "2026-11-18",
+      "status": "delivered",
+      "total_amount": 149.99,
+      "currency": "USD",
+      "items": [
+        {
+          "sku": "SKU-HEADPHONES-01",
+          "name": "Noise-Canceling Wireless Headphones",
+          "category": "electronics",
+          "quantity": 1,
+          "unit_price": 149.99
+        }
+      ]
+    },
+    "ORD-1002": {
+      "order_id": "ORD-1002",
+      "customer_id": "CUST-502",
+      "customer_tier": "standard",
+      "order_date": "2026-10-01",
+      "status": "delivered",
+      "total_amount": 85.0,
+      "currency": "USD",
+      "items": [
+        {
+          "sku": "SKU-JACKET-09",
+          "name": "All-Weather Running Jacket",
+          "category": "apparel",
+          "quantity": 1,
+          "unit_price": 85.0
+        }
+      ]
+    },
+    "ORD-1003": {
+      "order_id": "ORD-1003",
+      "customer_id": "CUST-503",
+      "customer_tier": "silver",
+      "order_date": "2026-11-22",
+      "status": "shipped",
+      "total_amount": 299.0,
+      "currency": "USD",
+      "items": [
+        {
+          "sku": "SKU-MONITOR-27",
+          "name": "27-inch IPS Monitor",
+          "category": "electronics",
+          "quantity": 1,
+          "unit_price": 299.0
+        }
+      ]
+    }
+  },
+  "payments": {
+    "ORD-1001": {
+      "payment_id": "PAY-9001",
+      "order_id": "ORD-1001",
+      "method": "credit_card",
+      "status": "captured",
+      "amount": 149.99,
+      "refunded_amount": 0.0,
+      "chargeback_open": false
+    },
+    "ORD-1002": {
+      "payment_id": "PAY-9002",
+      "order_id": "ORD-1002",
+      "method": "debit_card",
+      "status": "captured",
+      "amount": 85.0,
+      "refunded_amount": 0.0,
+      "chargeback_open": false
+    },
+    "ORD-1003": {
+      "payment_id": "PAY-9003",
+      "order_id": "ORD-1003",
+      "method": "credit_card",
+      "status": "disputed",
+      "amount": 299.0,
+      "refunded_amount": 0.0,
+      "chargeback_open": true
+    }
+  },
+  "shipments": {
+    "ORD-1001": {
+      "shipment_id": "SHP-7001",
+      "order_id": "ORD-1001",
+      "carrier": "FastShip",
+      "tracking_number": "FS123456789",
+      "status": "delivered",
+      "shipped_date": "2026-11-19",
+      "estimated_delivery": "2026-11-21",
+      "delivered_date": "2026-11-21",
+      "last_location": "Austin, TX",
+      "delay_reason": null
+    },
+    "ORD-1002": {
+      "shipment_id": "SHP-7002",
+      "order_id": "ORD-1002",
+      "carrier": "ParcelGo",
+      "tracking_number": "PG987654321",
+      "status": "delivered",
+      "shipped_date": "2026-10-02",
+      "estimated_delivery": "2026-10-05",
+      "delivered_date": "2026-10-05",
+      "last_location": "Chicago, IL",
+      "delay_reason": null
+    },
+    "ORD-1003": {
+      "shipment_id": "SHP-7003",
+      "order_id": "ORD-1003",
+      "carrier": "FastShip",
+      "tracking_number": "FS555000111",
+      "status": "delayed",
+      "shipped_date": "2026-11-23",
+      "estimated_delivery": "2026-11-26",
+      "delivered_date": null,
+      "last_location": "Memphis Hub, TN",
+      "delay_reason": "Severe weather hub backlog"
+    }
+  },
+  "delivery_proofs": {
+    "SHP-7001": {
+      "shipment_id": "SHP-7001",
+      "signed_by": "Front Desk",
+      "photo_verified": true,
+      "delivery_location": "Porch",
+      "timestamp": "2026-11-21T14:22:00Z",
+      "damage_noted": true,
+      "notes": "Outer box crushed on one corner in carrier delivery photo."
+    },
+    "SHP-7002": {
+      "shipment_id": "SHP-7002",
+      "signed_by": "Customer",
+      "photo_verified": true,
+      "delivery_location": "Front Door",
+      "timestamp": "2026-10-05T11:05:00Z",
+      "damage_noted": false,
+      "notes": "Delivered in good condition."
+    }
+  },
+  "inventory": {
+    "SKU-HEADPHONES-01": {
+      "sku": "SKU-HEADPHONES-01",
+      "in_stock": true,
+      "available_quantity": 24,
+      "warehouse": "WH-CENTRAL",
+      "restock_date": null
+    },
+    "SKU-JACKET-09": {
+      "sku": "SKU-JACKET-09",
+      "in_stock": true,
+      "available_quantity": 12,
+      "warehouse": "WH-EAST",
+      "restock_date": null
+    },
+    "SKU-MONITOR-27": {
+      "sku": "SKU-MONITOR-27",
+      "in_stock": false,
+      "available_quantity": 0,
+      "warehouse": "WH-WEST",
+      "restock_date": "2026-12-10"
+    }
+  },
+  "return_policies": {
+    "electronics": {
+      "category": "electronics",
+      "return_window_days": 15,
+      "restocking_fee_percent": 10.0,
+      "final_sale": false,
+      "requires_unopened": false,
+      "damaged_item_override": true,
+      "notes": "Restocking fee waived if item arrived damaged or defective."
+    },
+    "apparel": {
+      "category": "apparel",
+      "return_window_days": 30,
+      "restocking_fee_percent": 0.0,
+      "final_sale": false,
+      "requires_unopened": false,
+      "damaged_item_override": true,
+      "notes": "Items must be unworn with original tags within 30 days."
+    },
+    "clearance": {
+      "category": "clearance",
+      "return_window_days": 0,
+      "restocking_fee_percent": 0.0,
+      "final_sale": true,
+      "requires_unopened": true,
+      "damaged_item_override": true,
+      "notes": "Final sale unless damaged in transit."
+    }
+  },
+  "tickets": {
+    "TKT-1001": {
+      "ticket_id": "TKT-1001",
+      "user_id": "google-sub-demo-001",
+      "order_id": "ORD-1001",
+      "case_description": "Headphones box arrived crushed on one corner.",
+      "claim_reason": "damaged",
+      "status": "open",
+      "created_at": "2026-11-30T09:15:00Z"
+    }
+  },
+  "ticket_runs": {}
+}

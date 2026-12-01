@@ -1,0 +1,36 @@
+"""Central configuration loader for TeamFlow."""
+
+import os
+from pathlib import Path
+from dotenv import load_dotenv
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+DATA_DIR = BASE_DIR / "data"
+DEFAULT_MOCK_DB_PATH = DATA_DIR / "mock_db.json"
+
+load_dotenv(BASE_DIR / ".env")
+
+
+class ConfigError(ValueError):
+    """Raised when required environment configuration is missing."""
+
+
+def get_llm_api_key(required: bool = True) -> str:
+    """Return the configured LLM API key from environment variables."""
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if required and not api_key:
+        raise ConfigError(
+            "Missing GEMINI_API_KEY. Create a .env file in the project root "
+            "(see .env.example) and set GEMINI_API_KEY."
+        )
+    return api_key
+
+
+MODEL_NAME: str = os.getenv("MODEL_NAME", "gemini-2.5-flash")
+REQUEST_TIMEOUT: int = int(os.getenv("REQUEST_TIMEOUT", "30"))
+MAX_RETRIES: int = int(os.getenv("MAX_RETRIES", "2"))
+
+TOKEN_PRICING_PER_1M = {
+    "gemini-2.5-flash": {"input": 0.15, "output": 0.60},
+    "gemini-2.5-pro": {"input": 1.25, "output": 10.00},
+}
