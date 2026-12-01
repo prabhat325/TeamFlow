@@ -1,0 +1,518 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ticket &amp; Agent Runner — TeamFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'info': '#0369A1',
+        'on-info': '#FFFFFF',
+        'info-container': '#E0F2FE',
+        'on-info-container': '#0C4A6E',
+        'stage-dark': '#0C0E16',
+        'on-stage-dark': '#E2E1ED',
+        'stage-accent': '#6989FF',
+        'light-primary': '#0037B0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D4ED8',
+        'light-on-primary-container': '#CAD3FF',
+        'light-secondary': '#4D5B94',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#B0BEFE',
+        'light-on-secondary-container': '#3D4C83',
+        'light-tertiary': '#7F2500',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#A73400',
+        'light-on-tertiary-container': '#FFC9B7',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8FF',
+        'light-on-background': '#1A1B23',
+        'light-surface': '#FAF8FF',
+        'light-surface-dim': '#D9D9E5',
+        'light-surface-bright': '#FAF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F2FE',
+        'light-surface-container': '#EDEDF9',
+        'light-surface-container-high': '#E8E7F3',
+        'light-surface-container-highest': '#E2E1ED',
+        'light-on-surface': '#1A1B23',
+        'light-surface-variant': '#E0E1F4',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#747686',
+        'light-outline-variant': '#C4C5D7',
+        'light-inverse-surface': '#2E3039',
+        'light-inverse-on-surface': '#F0F0FB',
+        'light-inverse-primary': '#B7C4FF',
+        'dark-primary': '#B7C4FF',
+        'dark-on-primary': '#002682',
+        'dark-primary-container': '#1D4ED8',
+        'dark-on-primary-container': '#CAD3FF',
+        'dark-secondary': '#B7C4FF',
+        'dark-on-secondary': '#1D2C63',
+        'dark-secondary-container': '#35437B',
+        'dark-on-secondary-container': '#A4B2F1',
+        'dark-tertiary': '#FFB59C',
+        'dark-on-tertiary': '#5C1900',
+        'dark-tertiary-container': '#A73400',
+        'dark-on-tertiary-container': '#FFC9B7',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#11131B',
+        'dark-on-background': '#E2E1ED',
+        'dark-surface': '#11131B',
+        'dark-surface-dim': '#11131B',
+        'dark-surface-bright': '#373942',
+        'dark-surface-container-lowest': '#0C0E16',
+        'dark-surface-container-low': '#1A1B23',
+        'dark-surface-container': '#1E1F27',
+        'dark-surface-container-high': '#282932',
+        'dark-surface-container-highest': '#33343D',
+        'dark-on-surface': '#E2E1ED',
+        'dark-surface-variant': '#434655',
+        'dark-on-surface-variant': '#C4C5D7',
+        'dark-outline': '#8E90A0',
+        'dark-outline-variant': '#434655',
+        'dark-inverse-surface': '#E2E1ED',
+        'dark-inverse-on-surface': '#2E3039',
+        'dark-inverse-primary': '#2151DA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Mulish"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'card-tilt': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'card-tilt': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'card-tilt': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Mulish:wght@600;700;800&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .perspective-stage { perspective: 1000px; }
+    .tilt-card { transform-style: preserve-3d; transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .tilt-card:hover { transform: rotateX(2deg) rotateY(-2deg) translateY(-2px); }
+    @media (prefers-reduced-motion: reduce) {
+      .tilt-card:hover { transform: none; }
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Shared App Shell Header -->
+    <header class="sticky top-0 z-30 border-b border-light-outline-variant bg-light-surface-container-lowest">
+      <div class="max-w-[1360px] mx-auto px-6 h-16 flex items-center justify-between gap-6">
+        <a href="../landing-auth/LandingAuth.html" class="flex items-center gap-2.5 text-light-on-surface">
+          <span class="w-9 h-9 rounded bg-light-primary text-light-on-primary inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">hub</span>
+          </span>
+          <span class="font-headline text-title-lg text-light-on-surface">TeamFlow</span>
+        </a>
+
+        <nav aria-label="Primary" class="hidden md:flex items-center gap-2">
+          <a href="../user-dashboard/UserDashboard.html" class="px-3 py-1.5 rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low font-label text-label-lg transition-colors duration-state-change">Dashboard</a>
+          <a href="../ticket-agent-runner/TicketAgentRunner.html" aria-current="page" class="px-3 py-1.5 rounded bg-light-surface-container text-light-primary font-label text-label-lg">Agent Runner</a>
+          <a href="../comparison-metrics/ComparisonMetrics.html" class="px-3 py-1.5 rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low font-label text-label-lg transition-colors duration-state-change">Compare &amp; Metrics</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-[1360px] w-full mx-auto px-6 py-8 flex flex-col gap-6">
+      <!-- Top Case + Order Context Bar -->
+      <section class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-col gap-1">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h1 class="font-headline text-headline-md text-light-on-surface">Case &amp; Agent Runner</h1>
+            <span class="px-2.5 py-0.5 rounded bg-light-surface-container font-mono text-mono-sm text-light-primary">CASE-2026-001</span>
+            <span class="px-2.5 py-0.5 rounded bg-light-surface-container font-mono text-mono-sm text-light-on-surface-variant">ORD-99421</span>
+          </div>
+          <p class="font-body text-body-md text-light-on-surface-variant">
+            Package marked DELIVERED_NO_SIGNATURE 3 days ago, customer never received it ($149.99, SKU ELEC-402).
+          </p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <a href="../comparison-metrics/ComparisonMetrics.html" class="px-4 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-lg text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+            Compare All 4
+          </a>
+          <button id="run-agent-btn" type="button" onclick="runSelectedAgent()" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+            <span id="run-btn-label" data-design-text-token="label-lg">Run Agent</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 4 Selectable Architecture Cards -->
+      <section class="flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-title text-title-lg text-light-on-surface">Workflow Execution Mode</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 perspective-stage">
+          <div id="arch-single" role="button" tabindex="0" onclick="selectArch(&#39;single&#39;)" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="tilt-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-2 cursor-pointer">
+            <header class="flex items-center justify-between gap-2">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Single</h3>
+              <span class="arch-pill px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm">Baseline</span>
+            </header>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+              1 generalist agent calling all 5 simulated tools in a single prompt loop.
+            </p>
+          </div>
+
+          <div id="arch-sequential" role="button" tabindex="0" onclick="selectArch(&#39;sequential&#39;)" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="tilt-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-2 cursor-pointer">
+            <header class="flex items-center justify-between gap-2">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Sequential</h3>
+              <span class="arch-pill px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm">4-Stage Chain</span>
+            </header>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+              Order Analyst → Shipping Analyst → Policy Checker → Resolution Reviewer.
+            </p>
+          </div>
+
+          <div id="arch-parallel" role="button" tabindex="0" onclick="selectArch(&#39;parallel&#39;)" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="tilt-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-2 cursor-pointer">
+            <header class="flex items-center justify-between gap-2">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Parallel</h3>
+              <span class="arch-pill px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm">asyncio.gather</span>
+            </header>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+              Concurrent investigative specialists feeding into Resolution Reviewer.
+            </p>
+          </div>
+
+          <div id="arch-hybrid" role="button" tabindex="0" onclick="selectArch(&#39;hybrid&#39;)" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="tilt-card rounded-md bg-light-surface-container-lowest border-2 border-light-primary p-4 flex flex-col gap-2 cursor-pointer">
+            <header class="flex items-center justify-between gap-2">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-primary">Hybrid</h3>
+              <span class="arch-pill px-2 py-0.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">Selected</span>
+            </header>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+              Order intake → parallel fan-out → sync barrier → Resolution Reviewer.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live 3D Execution Stage + CaseState Result Panel -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- 3D WebGL Execution Stage -->
+        <div class="lg:col-span-6 rounded-md border border-light-outline-variant bg-stage-dark text-on-stage-dark overflow-hidden">
+          <div class="px-4 py-3 border-b border-dark-outline-variant flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span id="live-dot" class="w-2.5 h-2.5 rounded-full bg-success" aria-hidden="true"></span>
+              <span id="stage-title" class="font-label text-label-md text-on-stage-dark">Execution Graph: Hybrid (Fan-Out / Fan-In)</span>
+            </div>
+            <span id="stage-status" class="font-mono text-mono-sm text-stage-accent">Ready</span>
+          </div>
+          <canvas id="runner-3d-canvas" class="w-full h-80 block"></canvas>
+          <div id="loading-bar-wrap" class="hidden px-4 py-2.5 border-t border-dark-outline-variant bg-dark-surface-container-low flex items-center justify-between gap-3">
+            <span class="font-mono text-mono-sm text-on-stage-dark">Executing CaseState hand-offs...</span>
+          </div>
+        </div>
+
+        <!-- Result Panel: FinalRecommendation Schema -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="lg:col-span-6 rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-6 flex flex-col gap-5">
+          <header class="flex items-start justify-between gap-4 pb-3 border-b border-light-outline-variant">
+            <div class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-light-on-surface-variant">final_recommendation.action</span>
+              <h3 id="res-decision" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">
+                APPROVE_REPLACEMENT
+              </h3>
+            </div>
+            <span id="res-badge" class="px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm tabular-nums">
+              1,140 ms • HIGH
+            </span>
+          </header>
+
+          <div class="flex flex-col gap-1.5">
+            <h4 class="font-label text-label-md text-light-on-surface-variant">summary &amp; supporting_evidence</h4>
+            <p id="res-rationale" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">
+              Order ORD-99421 is paid ($149.99), SKU ELEC-402 has 12 units in stock, and policy permits courtesy replacement for unsigned deliveries under $200.
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <h4 class="font-label text-label-md text-light-on-surface-variant">Simulated Tool Outputs</h4>
+            <pre id="res-tools" class="rounded bg-light-surface-container-low border border-light-outline-variant p-3.5 font-mono text-mono-sm text-light-on-surface overflow-x-auto">{
+  &#34;get_order&#34;: { &#34;order_id&#34;: &#34;ORD-99421&#34;, &#34;total&#34;: 149.99, &#34;sku&#34;: &#34;ELEC-402&#34; },
+  &#34;get_payment_record&#34;: { &#34;status&#34;: &#34;PAID&#34;, &#34;chargeback&#34;: false },
+  &#34;check_inventory&#34;: { &#34;sku&#34;: &#34;ELEC-402&#34;, &#34;in_stock&#34;: true, &#34;qty&#34;: 12 },
+  &#34;get_shipment_status&#34;: { &#34;carrier&#34;: &#34;FastShip&#34;, &#34;status&#34;: &#34;DELIVERED_NO_SIGNATURE&#34; },
+  &#34;check_return_policy&#34;: { &#34;eligible_for_replacement&#34;: true }
+}</pre>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <h4 class="font-label text-label-md text-light-on-surface-variant">unresolved_conditions</h4>
+            <div id="res-unresolved" class="rounded bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-mono text-mono-sm text-light-on-surface-variant">
+              [&#34;Customer must confirm shipping address before reshipment.&#34;]
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Shared Footer -->
+    <footer class="border-t border-light-outline-variant bg-light-surface-container-lowest mt-auto">
+      <div class="max-w-[1360px] mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+        <span class="font-headline font-semibold text-title-sm text-light-on-surface tracking-tight">TeamFlow — Order-Exception Decision Support</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    var selectedArch = 'hybrid';
+    var archConfigs = {
+      single: {
+        title: 'Single Generalist Agent',
+        decision: 'REQUEST_MANUAL_REVIEW',
+        badge: '1,890 ms • MEDIUM',
+        rationale: 'Single prompt called get_order and get_shipment_status, but omitted check_inventory before recommending replacement.',
+        tools: '{\n  "get_order": { "order_id": "ORD-99421", "total": 149.99 },\n  "get_shipment_status": { "status": "DELIVERED_NO_SIGNATURE" }\n}',
+        unresolved: '["Inventory stock for ELEC-402 not verified", "Customer address confirmation pending"]'
+      },
+      sequential: {
+        title: 'Sequential (4-Stage Chain)',
+        decision: 'APPROVE_REPLACEMENT',
+        badge: '2,120 ms • HIGH',
+        rationale: 'Order Analyst, Shipping Analyst, Policy Checker, and Resolution Reviewer executed sequentially with full CaseState hand-off.',
+        tools: '{\n  "get_order": { "order_id": "ORD-99421" },\n  "get_shipment_status": { "status": "DELIVERED_NO_SIGNATURE" },\n  "check_return_policy": { "eligible_for_replacement": true }\n}',
+        unresolved: '["Customer must confirm shipping address before reshipment."]'
+      },
+      parallel: {
+        title: 'Parallel (asyncio.gather)',
+        decision: 'APPROVE_REPLACEMENT',
+        badge: '920 ms • HIGH',
+        rationale: 'Shipping Analyst, Policy Checker, and Payment/Inventory checks ran concurrently and converged at Resolution Reviewer.',
+        tools: '{\n  "get_payment_record": { "status": "PAID" },\n  "check_inventory": { "sku": "ELEC-402", "qty": 12 },\n  "get_shipment_status": { "status": "DELIVERED_NO_SIGNATURE" },\n  "check_return_policy": { "eligible_for_replacement": true }\n}',
+        unresolved: '["Customer must confirm shipping address before reshipment."]'
+      },
+      hybrid: {
+        title: 'Hybrid (Fan-Out / Fan-In)',
+        decision: 'APPROVE_REPLACEMENT',
+        badge: '1,140 ms • HIGH',
+        rationale: 'Order ORD-99421 is paid ($149.99), SKU ELEC-402 has 12 units in stock, and policy permits courtesy replacement for unsigned deliveries under $200.',
+        tools: '{\n  "get_order": { "order_id": "ORD-99421", "total": 149.99, "sku": "ELEC-402" },\n  "get_payment_record": { "status": "PAID", "chargeback": false },\n  "check_inventory": { "sku": "ELEC-402", "in_stock": true, "qty": 12 },\n  "get_shipment_status": { "carrier": "FastShip", "status": "DELIVERED_NO_SIGNATURE" },\n  "check_return_policy": { "eligible_for_replacement": true }\n}',
+        unresolved: '["Customer must confirm shipping address before reshipment."]'
+      }
+    };
+
+    function selectArch(arch) {
+      selectedArch = arch;
+      ['single', 'sequential', 'parallel', 'hybrid'].forEach(function (k) {
+        var card = document.getElementById('arch-' + k);
+        var pill = card.querySelector('.arch-pill');
+        var h3 = card.querySelector('h3');
+        if (k === arch) {
+          card.className = 'tilt-card rounded-md bg-light-surface-container-lowest border-2 border-light-primary p-4 flex flex-col gap-2 cursor-pointer';
+          h3.className = 'font-title text-title-md text-light-primary';
+          pill.className = 'arch-pill px-2 py-0.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm';
+          pill.textContent = 'Selected';
+        } else {
+          card.className = 'tilt-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-2 cursor-pointer';
+          h3.className = 'font-title text-title-md text-light-on-surface';
+          pill.className = 'arch-pill px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm';
+          pill.textContent = k === 'single' ? '1 Node' : k === 'sequential' ? '3-Stage Chain' : k === 'parallel' ? 'Fan-Out' : 'Router';
+        }
+      });
+
+      var cfg = archConfigs[arch];
+      document.getElementById('stage-title').textContent = '3D Graph: ' + cfg.title;
+      document.getElementById('res-decision').textContent = cfg.decision;
+      document.getElementById('res-badge').textContent = cfg.badge;
+      document.getElementById('res-rationale').textContent = cfg.rationale;
+      document.getElementById('res-tools').textContent = cfg.tools;
+      document.getElementById('res-unresolved').textContent = cfg.unresolved;
+      buildRunnerGraph(arch);
+    }
+
+    var packetSpeedMultiplier = 1;
+    function runSelectedAgent() {
+      var btn = document.getElementById('run-agent-btn');
+      var label = document.getElementById('run-btn-label');
+      var status = document.getElementById('stage-status');
+      var wrap = document.getElementById('loading-bar-wrap');
+
+      btn.disabled = true;
+      label.textContent = 'Running...';
+      status.textContent = 'Executing...';
+      wrap.classList.remove('hidden');
+      packetSpeedMultiplier = 3.2;
+
+      setTimeout(function () {
+        btn.disabled = false;
+        label.textContent = 'Run Agent';
+        status.textContent = 'Completed (200 OK)';
+        wrap.classList.add('hidden');
+        packetSpeedMultiplier = 1;
+      }, 1100);
+    }
+
+    var runnerGroup, runnerPackets = [];
+    function buildRunnerGraph(arch) {
+      if (!runnerGroup) return;
+      while (runnerGroup.children.length > 0) runnerGroup.remove(runnerGroup.children[0]);
+      runnerPackets = [];
+
+      var grid = new THREE.GridHelper(10, 12, 0x35437b, 0x1d2c63);
+      grid.position.y = -1.5;
+      runnerGroup.add(grid);
+
+      function addNode(x, y, z, color, size) {
+        var mesh = new THREE.Mesh(
+          new THREE.IcosahedronGeometry(size, 1),
+          new THREE.MeshStandardMaterial({ color: color, emissive: color, emissiveIntensity: 0.25, roughness: 0.3 })
+        );
+        mesh.position.set(x, y, z);
+        runnerGroup.add(mesh);
+        return mesh.position;
+      }
+
+      function connect(a, b, color) {
+        var geo = new THREE.BufferGeometry().setFromPoints([a, b]);
+        runnerGroup.add(new THREE.Line(geo, new THREE.LineBasicMaterial({ color: color, transparent: true, opacity: 0.6 })));
+        var p = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 10), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+        runnerGroup.add(p);
+        runnerPackets.push({ mesh: p, from: a, to: b, progress: Math.random(), speed: 0.014 });
+      }
+
+      if (arch === 'single') {
+        var c = addNode(0, 0.2, 0, 0xee6735, 0.78);
+        var t1 = addNode(-2.2, -0.4, 0.7, 0x6989ff, 0.32);
+        var t2 = addNode(2.2, -0.4, -0.7, 0x6989ff, 0.32);
+        connect(c, t1, 0x91a7ff);
+        connect(c, t2, 0x91a7ff);
+      } else if (arch === 'sequential') {
+        var n1 = addNode(-2.7, 0.1, 0, 0x6989ff, 0.48);
+        var n2 = addNode(0, 0.1, 0, 0x436cf5, 0.48);
+        var n3 = addNode(2.7, 0.1, 0, 0x15803d, 0.52);
+        connect(n1, n2, 0x6989ff);
+        connect(n2, n3, 0x91a7ff);
+      } else if (arch === 'parallel') {
+        var p1 = addNode(-1.5, 1.0, 0.9, 0x6989ff, 0.42);
+        var p2 = addNode(-1.5, 0, -0.9, 0x436cf5, 0.42);
+        var p3 = addNode(-1.5, -0.9, 0.4, 0x6989ff, 0.42);
+        var syn = addNode(2.2, 0.1, 0, 0x15803d, 0.58);
+        connect(p1, syn, 0x6989ff);
+        connect(p2, syn, 0x6989ff);
+        connect(p3, syn, 0x6989ff);
+      } else {
+        var tr = addNode(-2.8, 0.2, 0, 0x6989ff, 0.5);
+        var or = addNode(0, 1.0, 1.0, 0x436cf5, 0.45);
+        var po = addNode(0, -0.4, -1.0, 0x436cf5, 0.45);
+        var sy = addNode(2.8, 0.2, 0, 0x15803d, 0.55);
+        connect(tr, or, 0x6989ff);
+        connect(tr, po, 0x6989ff);
+        connect(or, sy, 0x91a7ff);
+        connect(po, sy, 0x91a7ff);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', function () {
+      var canvas = document.getElementById('runner-3d-canvas');
+      if (!canvas || typeof THREE === 'undefined') return;
+      try {
+        var scene = new THREE.Scene();
+        var camera = new THREE.PerspectiveCamera(45, canvas.clientWidth / (canvas.clientHeight || 320), 0.1, 100);
+        camera.position.set(0, 0.9, 7.0);
+        var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+        renderer.setSize(canvas.clientWidth, canvas.clientHeight || 320);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+        scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+        var dl = new THREE.DirectionalLight(0x91a7ff, 1.1);
+        dl.position.set(4, 7, 5);
+        scene.add(dl);
+
+        runnerGroup = new THREE.Group();
+        scene.add(runnerGroup);
+        buildRunnerGraph('hybrid');
+
+        function animate() {
+          requestAnimationFrame(animate);
+          runnerGroup.rotation.y += 0.004 * packetSpeedMultiplier;
+          runnerPackets.forEach(function (p) {
+            p.progress = (p.progress + p.speed * packetSpeedMultiplier) % 1;
+            p.mesh.position.lerpVectors(p.from, p.to, p.progress);
+          });
+          renderer.render(scene, camera);
+        }
+        animate();
+      } catch (err) {}
+    });
+  </script>
+
+
+</body></html>

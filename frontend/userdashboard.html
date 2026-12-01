@@ -1,0 +1,527 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Dashboard — TeamFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'info': '#0369A1',
+        'on-info': '#FFFFFF',
+        'info-container': '#E0F2FE',
+        'on-info-container': '#0C4A6E',
+        'stage-dark': '#0C0E16',
+        'on-stage-dark': '#E2E1ED',
+        'stage-accent': '#6989FF',
+        'light-primary': '#0037B0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D4ED8',
+        'light-on-primary-container': '#CAD3FF',
+        'light-secondary': '#4D5B94',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#B0BEFE',
+        'light-on-secondary-container': '#3D4C83',
+        'light-tertiary': '#7F2500',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#A73400',
+        'light-on-tertiary-container': '#FFC9B7',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8FF',
+        'light-on-background': '#1A1B23',
+        'light-surface': '#FAF8FF',
+        'light-surface-dim': '#D9D9E5',
+        'light-surface-bright': '#FAF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F2FE',
+        'light-surface-container': '#EDEDF9',
+        'light-surface-container-high': '#E8E7F3',
+        'light-surface-container-highest': '#E2E1ED',
+        'light-on-surface': '#1A1B23',
+        'light-surface-variant': '#E0E1F4',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#747686',
+        'light-outline-variant': '#C4C5D7',
+        'light-inverse-surface': '#2E3039',
+        'light-inverse-on-surface': '#F0F0FB',
+        'light-inverse-primary': '#B7C4FF',
+        'dark-primary': '#B7C4FF',
+        'dark-on-primary': '#002682',
+        'dark-primary-container': '#1D4ED8',
+        'dark-on-primary-container': '#CAD3FF',
+        'dark-secondary': '#B7C4FF',
+        'dark-on-secondary': '#1D2C63',
+        'dark-secondary-container': '#35437B',
+        'dark-on-secondary-container': '#A4B2F1',
+        'dark-tertiary': '#FFB59C',
+        'dark-on-tertiary': '#5C1900',
+        'dark-tertiary-container': '#A73400',
+        'dark-on-tertiary-container': '#FFC9B7',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#11131B',
+        'dark-on-background': '#E2E1ED',
+        'dark-surface': '#11131B',
+        'dark-surface-dim': '#11131B',
+        'dark-surface-bright': '#373942',
+        'dark-surface-container-lowest': '#0C0E16',
+        'dark-surface-container-low': '#1A1B23',
+        'dark-surface-container': '#1E1F27',
+        'dark-surface-container-high': '#282932',
+        'dark-surface-container-highest': '#33343D',
+        'dark-on-surface': '#E2E1ED',
+        'dark-surface-variant': '#434655',
+        'dark-on-surface-variant': '#C4C5D7',
+        'dark-outline': '#8E90A0',
+        'dark-outline-variant': '#434655',
+        'dark-inverse-surface': '#E2E1ED',
+        'dark-inverse-on-surface': '#2E3039',
+        'dark-inverse-primary': '#2151DA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Mulish"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'card-tilt': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'card-tilt': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'card-tilt': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Mulish:wght@600;700;800&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .perspective-stage { perspective: 1000px; }
+    .tilt-card { transform-style: preserve-3d; transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .tilt-card:hover { transform: rotateX(2deg) rotateY(-2deg) translateY(-2px); }
+    @media (prefers-reduced-motion: reduce) {
+      .tilt-card:hover { transform: none; }
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Shared App Shell Header -->
+    <header class="sticky top-0 z-30 border-b border-light-outline-variant bg-light-surface-container-lowest">
+      <div class="max-w-[1360px] mx-auto px-6 h-16 flex items-center justify-between gap-6">
+        <a href="../landing-auth/LandingAuth.html" class="flex items-center gap-2.5 text-light-on-surface">
+          <span class="w-9 h-9 rounded bg-light-primary text-light-on-primary inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">hub</span>
+          </span>
+          <span class="font-headline text-title-lg text-light-on-surface">TeamFlow</span>
+        </a>
+
+        <nav aria-label="Primary" class="hidden md:flex items-center gap-2">
+          <a href="../user-dashboard/UserDashboard.html" aria-current="page" class="px-3 py-1.5 rounded bg-light-surface-container text-light-primary font-label text-label-lg">Dashboard</a>
+          <a href="../ticket-agent-runner/TicketAgentRunner.html" class="px-3 py-1.5 rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low font-label text-label-lg transition-colors duration-state-change">Agent Runner</a>
+          <a href="../comparison-metrics/ComparisonMetrics.html" class="px-3 py-1.5 rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low font-label text-label-lg transition-colors duration-state-change">Compare &amp; Metrics</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Dashboard Content -->
+    <main class="flex-1 max-w-[1360px] w-full mx-auto px-6 py-8 flex flex-col gap-6">
+      <!-- Page Header + Create New Ticket Action -->
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-col gap-1">
+          <h1 class="font-headline text-headline-lg text-light-on-surface">Order-Exception Queue</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant">
+            Inspect case findings, simulated tool outputs, and run history across Single, Sequential, Parallel, and Hybrid workflows.
+          </p>
+        </div>
+
+        <button type="button" onclick="openCreateModal()" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+          <span data-design-text-token="label-lg">Create New Case</span>
+        </button>
+      </div>
+
+      <!-- KPI Summary Strip -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 perspective-stage">
+        <article class="tilt-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-1">
+          <span class="font-label text-label-md text-light-on-surface-variant">Exception Cases</span>
+          <span class="font-headline text-headline-md text-light-on-surface tabular-nums">8</span>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant">Active queue</span>
+        </article>
+        <article class="tilt-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-1">
+          <span class="font-label text-label-md text-light-on-surface-variant">Hybrid Accuracy</span>
+          <span class="font-headline text-headline-md text-success tabular-nums">94.2%</span>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant">vs. 78.0% Single-Agent</span>
+        </article>
+        <article class="tilt-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-1">
+          <span class="font-label text-label-md text-light-on-surface-variant">Median Latency</span>
+          <span class="font-headline text-headline-md text-light-on-surface tabular-nums">1,140 ms</span>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant">Fan-out sync barrier</span>
+        </article>
+        <article class="tilt-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-1">
+          <span class="font-label text-label-md text-light-on-surface-variant">Saved Traces</span>
+          <span class="font-headline text-headline-md text-light-primary tabular-nums">32</span>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant">Across 4 workflows</span>
+        </article>
+      </section>
+
+      <!-- Two-Column Workspace: Case Table (7 cols) + CaseState History Side Panel (5 cols) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Case Table -->
+        <section class="lg:col-span-7 flex flex-col gap-3">
+          <div data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest overflow-hidden">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                <tr>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant">
+                    <span data-design-text-token="label-md">Case ID</span>
+                  </th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant">
+                    <span data-design-text-token="label-md">Order ID</span>
+                  </th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant">
+                    <span data-design-text-token="label-md">Exception</span>
+                  </th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant">
+                    <span data-design-text-token="label-md">Recommendation</span>
+                  </th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant text-right">
+                    <span data-design-text-token="label-md">Action</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="ticket-table-body" class="divide-y divide-light-outline-variant">
+                <tr onclick="selectTicket(&#39;CASE-2026-001&#39;)" class="cursor-pointer bg-light-surface-container-low hover:bg-light-surface-container transition-colors duration-state-change">
+                  <td class="px-4 py-3.5 font-mono text-mono-md text-light-primary tabular-nums">CASE-2026-001</td>
+                  <td class="px-4 py-3.5 font-mono text-mono-md text-light-on-surface tabular-nums">ORD-99421</td>
+                  <td class="px-4 py-3.5 font-body text-body-md text-light-on-surface">Delivered unsigned, not received</td>
+                  <td class="px-4 py-3.5">
+                    <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                      <span data-design-text-token="label-sm">Approve</span>
+                    </span>
+                  </td>
+                  <td class="px-4 py-3.5 text-right">
+                    <a href="../ticket-agent-runner/TicketAgentRunner.html" class="font-label text-label-md text-light-primary hover:underline">Run</a>
+                  </td>
+                </tr>
+
+                <tr onclick="selectTicket(&#39;CASE-2026-002&#39;)" class="cursor-pointer hover:bg-light-surface-container-low transition-colors duration-state-change">
+                  <td class="px-4 py-3.5 font-mono text-mono-md text-light-primary tabular-nums">CASE-2026-002</td>
+                  <td class="px-4 py-3.5 font-mono text-mono-md text-light-on-surface tabular-nums">ORD-99428</td>
+                  <td class="px-4 py-3.5 font-body text-body-md text-light-on-surface">Damaged in transit flag</td>
+                  <td class="px-4 py-3.5">
+                    <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                      <span data-design-text-token="label-sm">Approve</span>
+                    </span>
+                  </td>
+                  <td class="px-4 py-3.5 text-right">
+                    <a href="../ticket-agent-runner/TicketAgentRunner.html" class="font-label text-label-md text-light-primary hover:underline">Run</a>
+                  </td>
+                </tr>
+
+                <tr onclick="selectTicket(&#39;CASE-2026-003&#39;)" class="cursor-pointer hover:bg-light-surface-container-low transition-colors duration-state-change">
+                  <td class="px-4 py-3.5 font-mono text-mono-md text-light-primary tabular-nums">CASE-2026-003</td>
+                  <td class="px-4 py-3.5 font-mono text-mono-md text-light-on-surface tabular-nums">ORD-99435</td>
+                  <td class="px-4 py-3.5 font-body text-body-md text-light-on-surface">Out-of-stock replacement SKU</td>
+                  <td class="px-4 py-3.5">
+                    <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center px-2.5 py-1 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">
+                      <span data-design-text-token="label-sm">Escalate</span>
+                    </span>
+                  </td>
+                  <td class="px-4 py-3.5 text-right">
+                    <a href="../ticket-agent-runner/TicketAgentRunner.html" class="font-label text-label-md text-light-primary hover:underline">Run</a>
+                  </td>
+                </tr>
+
+                <tr onclick="selectTicket(&#39;CASE-2026-004&#39;)" class="cursor-pointer hover:bg-light-surface-container-low transition-colors duration-state-change">
+                  <td class="px-4 py-3.5 font-mono text-mono-md text-light-primary tabular-nums">CASE-2026-004</td>
+                  <td class="px-4 py-3.5 font-mono text-mono-md text-light-on-surface tabular-nums">ORD-99440</td>
+                  <td class="px-4 py-3.5 font-body text-body-md text-light-on-surface">Expired return window + disputed pay</td>
+                  <td class="px-4 py-3.5">
+                    <span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center px-2.5 py-1 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm">
+                      <span data-design-text-token="label-sm">Hold</span>
+                    </span>
+                  </td>
+                  <td class="px-4 py-3.5 text-right">
+                    <a href="../ticket-agent-runner/TicketAgentRunner.html" class="font-label text-label-md text-light-primary hover:underline">Run</a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Side Panel: CaseState Findings & Run History -->
+        <aside class="lg:col-span-5 rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-5 flex flex-col gap-4">
+          <header class="flex items-center justify-between gap-3 pb-3 border-b border-light-outline-variant">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-light-primary text-title-md" aria-hidden="true">history</span>
+              <h2 id="panel-ticket-title" class="font-title text-title-lg text-light-on-surface">CASE-2026-001 • ORD-99421</h2>
+            </div>
+            <a href="../ticket-agent-runner/TicketAgentRunner.html" class="px-3 py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container transition-colors duration-state-change">
+              Open Runner
+            </a>
+          </header>
+
+          <!-- Clean 3D-Perspective Hybrid Hand-off Summary -->
+          <div class="rounded bg-light-surface-container-low border border-light-outline-variant p-3.5 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Hybrid Hand-off Pipeline</span>
+              <span class="font-mono text-mono-sm text-light-primary tabular-nums">1,140 ms</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-2">
+                <span class="block font-label text-label-sm text-light-on-surface">Order Analyst</span>
+                <span class="block font-mono text-mono-sm text-light-on-surface-variant">get_order</span>
+              </div>
+              <div class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-2">
+                <span class="block font-label text-label-sm text-light-on-surface">Fan-Out</span>
+                <span class="block font-mono text-mono-sm text-light-on-surface-variant">Shipping + Policy</span>
+              </div>
+              <div class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-2">
+                <span class="block font-label text-label-sm text-light-primary">Reviewer</span>
+                <span class="block font-mono text-mono-sm text-success">Synthesis</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Accordion: CaseState Conversation & Findings -->
+          <div class="flex flex-col gap-2">
+            <button type="button" onclick="toggleAccordion(&#39;conv-body&#39;)" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded bg-light-surface-container-low border border-light-outline-variant font-label text-label-lg text-light-on-surface">
+              <span class="inline-flex items-center gap-2">
+                <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">chat</span>
+                Customer Issue &amp; Resolution
+              </span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">expand_more</span>
+            </button>
+            <div id="conv-body" class="rounded bg-light-surface-container-low p-3.5 flex flex-col gap-2.5 border border-light-outline-variant">
+              <div class="flex flex-col gap-0.5">
+                <span class="font-label text-label-sm text-light-on-surface-variant">customer_issue</span>
+                <p id="panel-customer-msg" class="font-body text-body-md text-light-on-surface">
+                  Package marked delivered 3 days ago, but customer never received it. Requests replacement.
+                </p>
+              </div>
+              <div class="flex flex-col gap-0.5 pt-2 border-t border-light-outline-variant">
+                <span class="font-label text-label-sm text-light-primary">Resolution Reviewer (final_recommendation)</span>
+                <p id="panel-agent-msg" class="font-body text-body-md text-light-on-surface-variant">
+                  Order is paid ($149.99), ELEC-402 is in stock (12 units), and policy permits courtesy replacement for unsigned deliveries under $200.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Run History List -->
+          <div class="flex flex-col gap-2">
+            <h3 class="font-label text-label-md text-light-on-surface-variant">Execution History</h3>
+            <div id="panel-run-history" class="flex flex-col gap-2">
+              <div class="flex items-center justify-between px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest">
+                <div class="flex items-center gap-2">
+                  <span class="font-label text-label-md text-light-on-surface">Hybrid</span>
+                  <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">HIGH</span>
+                </div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">1,140 ms • 5 tools</span>
+              </div>
+              <div class="flex items-center justify-between px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest">
+                <div class="flex items-center gap-2">
+                  <span class="font-label text-label-md text-light-on-surface">Parallel</span>
+                  <span class="px-2 py-0.5 rounded-full bg-info-container text-on-info-container font-label text-label-sm">91%</span>
+                </div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">920 ms • 5 tools</span>
+              </div>
+              <div class="flex items-center justify-between px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest">
+                <div class="flex items-center gap-2">
+                  <span class="font-label text-label-md text-light-on-surface">Single</span>
+                  <span class="px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">78%</span>
+                </div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">1,890 ms • 3 tools</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- Create New Case Modal -->
+    <div id="create-modal" class="hidden fixed inset-0 z-50 bg-light-inverse-surface/60 items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="w-full max-w-lg rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-6 flex flex-col gap-5">
+        <header class="flex items-center justify-between gap-4">
+          <h2 id="modal-title" class="font-headline text-headline-md text-light-on-surface">Create New Case</h2>
+          <button type="button" onclick="closeCreateModal()" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Close dialog" class="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-title-md">close</span>
+          </button>
+        </header>
+
+        <form onsubmit="handleCreateTicket(event)" class="flex flex-col gap-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="flex flex-col gap-1.5">
+              <label for="new-ticket-id" class="font-label text-label-md text-light-on-surface">Case ID</label>
+              <input id="new-ticket-id" type="text" value="CASE-2026-005" required class="rounded border border-light-outline-variant px-3 py-2 font-mono text-mono-md text-light-on-surface">
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label for="new-order-id" class="font-label text-label-md text-light-on-surface">Order ID</label>
+              <input id="new-order-id" type="text" value="ORD-99452" required class="rounded border border-light-outline-variant px-3 py-2 font-mono text-mono-md text-light-on-surface">
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="new-issue" class="font-label text-label-md text-light-on-surface">Customer Issue</label>
+            <textarea id="new-issue" rows="3" required class="rounded border border-light-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface">Carrier delayed shipment by 5 days; customer requests expedited reshipment.</textarea>
+          </div>
+
+          <footer class="flex items-center justify-end gap-3 pt-2">
+            <button type="button" onclick="closeCreateModal()" class="px-4 py-2 rounded border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:bg-light-surface-container-low">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">Submit Case</button>
+          </footer>
+        </form>
+      </div>
+    </div>
+
+    <!-- Shared Footer -->
+    <footer class="border-t border-light-outline-variant bg-light-surface-container-lowest mt-auto">
+      <div class="max-w-[1360px] mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+        <span class="font-headline font-semibold text-title-sm text-light-on-surface tracking-tight">TeamFlow — Order-Exception Decision Support</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    var ticketData = {
+      'CASE-2026-001': {
+        order: 'ORD-99421',
+        customer: 'Package marked delivered 3 days ago, but customer never received it. Requests replacement.',
+        agent: 'Order is paid ($149.99), ELEC-402 is in stock (12 units), and policy permits courtesy replacement for unsigned deliveries under $200.'
+      },
+      'CASE-2026-002': {
+        order: 'ORD-99428',
+        customer: 'Shipment arrived with carrier transit-damage flag on package scan.',
+        agent: 'get_shipment_status confirmed transit_exception=true; check_return_policy approved instant replacement.'
+      },
+      'CASE-2026-003': {
+        order: 'ORD-99435',
+        customer: 'Customer requested replacement for defective item, but SKU stock is depleted.',
+        agent: 'check_inventory returned 0 units in stock. Escalated with unresolved_conditions: offer refund or backorder.'
+      },
+      'CASE-2026-004': {
+        order: 'ORD-99440',
+        customer: 'Return requested 42 days after purchase with an active payment dispute.',
+        agent: 'get_payment_record flagged DISPUTED; check_return_policy exceeded 30-day window. Placed on Hold.'
+      }
+    };
+
+    function selectTicket(id) {
+      var info = ticketData[id];
+      if (!info) return;
+      document.getElementById('panel-ticket-title').textContent = id + ' • ' + info.order;
+      document.getElementById('panel-customer-msg').textContent = info.customer;
+      document.getElementById('panel-agent-msg').textContent = info.agent;
+    }
+
+    function toggleAccordion(id) {
+      var el = document.getElementById(id);
+      el.classList.toggle('hidden');
+    }
+
+    function openCreateModal() {
+      var modal = document.getElementById('create-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCreateModal() {
+      var modal = document.getElementById('create-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleCreateTicket(e) {
+      e.preventDefault();
+      var tid = document.getElementById('new-ticket-id').value.trim();
+      var oid = document.getElementById('new-order-id').value.trim();
+      var issue = document.getElementById('new-issue').value.trim();
+      ticketData[tid] = { order: oid, customer: issue, agent: 'Queued for Order Analyst intake (get_order).' };
+
+      var tbody = document.getElementById('ticket-table-body');
+      var tr = document.createElement('tr');
+      tr.className = 'cursor-pointer hover:bg-light-surface-container-low transition-colors duration-state-change';
+      tr.onclick = function () { selectTicket(tid); };
+      tr.innerHTML =
+        '<td class="px-4 py-3.5 font-mono text-mono-md text-light-primary tabular-nums">' + tid + '</td>' +
+        '<td class="px-4 py-3.5 font-mono text-mono-md text-light-on-surface tabular-nums">' + oid + '</td>' +
+        '<td class="px-4 py-3.5 font-body text-body-md text-light-on-surface">' + issue.slice(0, 32) + '</td>' +
+        '<td class="px-4 py-3.5"><span class="inline-flex items-center px-2.5 py-1 rounded-full bg-info-container text-on-info-container font-label text-label-sm">Queued</span></td>' +
+        '<td class="px-4 py-3.5 text-right"><a href="../ticket-agent-runner/TicketAgentRunner.html" class="font-label text-label-md text-light-primary hover:underline">Run</a></td>';
+      tbody.prepend(tr);
+      selectTicket(tid);
+      closeCreateModal();
+    }
+  </script>
+
+
+</body></html>
