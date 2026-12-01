@@ -1,6 +1,7 @@
 """Shared Gemini LLM factory, tool-calling loop, and token/cost tracking."""
 
 import json
+import re
 import time
 from typing import Any, Callable, Dict, List, Tuple, Type, TypeVar
 
@@ -22,13 +23,15 @@ T = TypeVar("T", bound=BaseModel)
 
 def get_chat_model(temperature: float = 0.0) -> ChatGoogleGenerativeAI:
     """Create a configured Gemini chat model."""
-    return ChatGoogleGenerativeAI(
-        model=MODEL_NAME,
-        google_api_key=get_llm_api_key(required=True),
-        temperature=temperature,
-        timeout=REQUEST_TIMEOUT,
-        max_retries=MAX_RETRIES,
-    )
+    kwargs: Dict[str, Any] = {
+        "model": MODEL_NAME,
+        "google_api_key": get_llm_api_key(required=True),
+        "timeout": REQUEST_TIMEOUT,
+        "max_retries": MAX_RETRIES,
+    }
+    if "3.5-flash-lite" not in MODEL_NAME:
+        kwargs["temperature"] = temperature
+    return ChatGoogleGenerativeAI(**kwargs)
 
 
 def estimate_cost_usd(input_tokens: int, output_tokens: int, model: str = MODEL_NAME) -> float:
@@ -46,6 +49,24 @@ def _extract_usage(response: Any) -> Tuple[int, int]:
     in_tok = int(usage.get("input_tokens", 0) or 0)
     out_tok = int(usage.get("output_tokens", 0) or 0)
     return in_tok, out_tok
+
+
+def _invoke_with_rate_limit_retry(runnable: Any, messages: List[Any], max_attempts: int = 3) -> Any:
+    """Invoke a LangChain runnable and retry transparently on Gemini 429 rate-limit errors."""
+    for attempt in range(max_attempts):
+        try:
+            return runnable.invoke(messages)
+        except Exception as exc:
+            err_text = str(exc)
+            is_rate_limit = "429" in err_text or "RESOURCE_EXHAUSTED" in err_text
+            if not is_rate_limit or attempt == max_attempts - 1:
+                raise
+            match = re.search(r"retry in (\d+(?:\.\d+)?)s", err_text, re.IGNORECASE)
+            if not match:
+                match = re.search(r"retryDelay['\"]?\s*:\s*['\"](\d+)s", err_text)
+            delay = float(match.group(1)) + 1.5 if match else 20.0
+            time.sleep(min(max(delay, 5.0), 65.0))
+    return runnable.invoke(messages)
 
 
 def run_tool_agent(
@@ -76,7 +97,7 @@ def run_tool_agent(
     if tools:
         llm_with_tools = llm.bind_tools(tools)
         for _ in range(max_steps):
-            ai_msg = llm_with_tools.invoke(messages)
+            ai_msg = _invoke_with_rate_limit_retry(llm_with_tools, messages)
             in_tok, out_tok = _extract_usage(ai_msg)
             total_in += in_tok
             total_out += out_tok
@@ -133,7 +154,7 @@ def run_tool_agent(
             )
         )
     )
-    raw_result = structured_llm.invoke(messages)
+    raw_result = _invoke_with_rate_limit_retry(structured_llm, messages)
     parsed: T = raw_result["parsed"]
     raw_msg = raw_result.get("raw")
     if raw_msg is not None:
