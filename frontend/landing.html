@@ -177,7 +177,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Top Site Nav -->
     <header class="sticky top-0 z-30 border-b border-light-outline-variant bg-light-surface-container-lowest">
       <div class="max-w-[1360px] mx-auto px-6 h-16 flex items-center justify-between gap-6">
-        <a href="../landing-auth/LandingAuth.html" class="flex items-center gap-2.5 text-light-on-surface">
+        <a href="landing.html" class="flex items-center gap-2.5 text-light-on-surface">
           <span class="w-9 h-9 rounded bg-light-primary text-light-on-primary inline-flex items-center justify-center">
             <span class="material-symbols-outlined text-title-lg" aria-hidden="true">hub</span>
           </span>
@@ -185,10 +185,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </a>
 
         <nav aria-label="Primary" class="hidden md:flex items-center gap-6">
-          <a href="../user-dashboard/UserDashboard.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Dashboard</a>
-          <a href="../ticket-agent-runner/TicketAgentRunner.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Agent Runner</a>
-          <a href="../comparison-metrics/ComparisonMetrics.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Compare &amp; Metrics</a>
+          <a href="userdashboard.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Dashboard</a>
+          <a href="ticketandagentrunner.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Agent Runner</a>
+          <a href="comparisonmetrics.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Compare &amp; Metrics</a>
         </nav>
+
+        <span id="backend-status-pill" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm">
+          <span id="backend-status-dot" class="w-2 h-2 rounded-full bg-warning"></span>
+          <span id="backend-status-text">Checking API...</span>
+        </span>
       </div>
     </header>
 
@@ -223,11 +228,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
           </div>
 
-          <div class="relative h-80 w-full">
+            <div class="relative h-80 w-full">
             <canvas id="hero-3d-canvas" class="w-full h-full block"></canvas>
             <div class="absolute bottom-3 left-4 right-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
               <span id="topology-caption" class="px-2.5 py-1 rounded bg-dark-surface-container-low font-mono text-mono-sm text-on-stage-dark border border-dark-outline-variant">
-                Order Intake → Parallel Shipping &amp; Policy → Resolution Reviewer
+                Parallel Specialists (Order, Shipping, Policy) → Sync Barrier → Resolution Reviewer
               </span>
             </div>
           </div>
@@ -241,17 +246,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <span class="px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Baseline</span>
             </header>
             <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
-              One generalist agent with all 5 tools. Lower coordination overhead, higher context bloat on multi-check cases.
+              One generalist agent with all 7 simulated tools. Lower coordination overhead, higher context bloat on multi-check cases.
             </p>
           </article>
 
           <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="tilt-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-5 flex flex-col gap-2">
             <header class="flex items-center justify-between gap-2">
               <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Multi-Agent Flow</h2>
-              <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">96% Accuracy</span>
+              <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Hybrid Barrier</span>
             </header>
             <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
-              Order Analyst, Shipping Analyst, Policy Checker, and Resolution Reviewer communicating via typed CaseState.
+              Order Analyst, Shipping Analyst, Policy Checker, and Resolution Reviewer communicating via typed OrderExceptionState.
             </p>
           </article>
         </div>
@@ -545,16 +550,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         addLink(core.position, toolA.position, 0x91a7ff, 0.012);
         addLink(core.position, toolB.position, 0x91a7ff, 0.012);
       } else {
-        var triage = createNodeMesh(new THREE.Vector3(-2.8, 0.3, 0), 0x6989ff, 0.52);
-        var order = createNodeMesh(new THREE.Vector3(0, 1.15, 1.1), 0x436cf5, 0.48);
-        var policy = createNodeMesh(new THREE.Vector3(0, -0.45, -1.1), 0x436cf5, 0.48);
-        var synth = createNodeMesh(new THREE.Vector3(2.8, 0.3, 0), 0x15803d, 0.58);
-        topologyGroup.add(triage, order, policy, synth);
+        var orderNode = createNodeMesh(new THREE.Vector3(-2.4, 1.15, 0.9), 0x6989ff, 0.45);
+        var shipNode = createNodeMesh(new THREE.Vector3(-2.4, 0.0, -0.9), 0x436cf5, 0.45);
+        var policyNode = createNodeMesh(new THREE.Vector3(-2.4, -1.0, 0.4), 0x436cf5, 0.45);
+        var barrier = createNodeMesh(new THREE.Vector3(0.2, 0.1, 0), 0x91a7ff, 0.42);
+        var reviewer = createNodeMesh(new THREE.Vector3(2.8, 0.1, 0), 0x15803d, 0.58);
+        topologyGroup.add(orderNode, shipNode, policyNode, barrier, reviewer);
 
-        addLink(triage.position, order.position, 0x6989ff, 0.018);
-        addLink(triage.position, policy.position, 0x6989ff, 0.016);
-        addLink(order.position, synth.position, 0x91a7ff, 0.018);
-        addLink(policy.position, synth.position, 0x91a7ff, 0.016);
+        addLink(orderNode.position, barrier.position, 0x6989ff, 0.018);
+        addLink(shipNode.position, barrier.position, 0x6989ff, 0.016);
+        addLink(policyNode.position, barrier.position, 0x6989ff, 0.017);
+        addLink(barrier.position, reviewer.position, 0x91a7ff, 0.02);
       }
     }
 
@@ -566,17 +572,37 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       if (mode === 'single') {
         sBtn.className = 'px-3 py-1 rounded-sm font-label text-label-sm bg-light-primary text-light-on-primary transition-colors duration-state-change';
         mBtn.className = 'px-3 py-1 rounded-sm font-label text-label-sm text-dark-on-surface-variant hover:text-on-stage-dark transition-colors duration-state-change';
-        caption.textContent = '1 Monolithic Node • Sequential Tool Polling';
+        caption.textContent = '1 Monolithic Node • 7 Simulated Tools';
       } else {
         mBtn.className = 'px-3 py-1 rounded-sm font-label text-label-sm bg-light-primary text-light-on-primary transition-colors duration-state-change';
         sBtn.className = 'px-3 py-1 rounded-sm font-label text-label-sm text-dark-on-surface-variant hover:text-on-stage-dark transition-colors duration-state-change';
-        caption.textContent = '4 Specialized Nodes • Parallel Order + Policy Lookup';
+        caption.textContent = 'Parallel Specialists (Order, Shipping, Policy) → Sync Barrier → Resolution Reviewer';
       }
       buildHeroTopology(mode);
     }
 
-    window.addEventListener('DOMContentLoaded', initHero3D);
+    async function checkBackendHealth() {
+      var dot = document.getElementById('backend-status-dot');
+      var text = document.getElementById('backend-status-text');
+      if (!window.TeamFlowAPI || !dot || !text) return;
+      try {
+        var health = await TeamFlowAPI.getHealth();
+        dot.className = 'w-2 h-2 rounded-full ' + (health.gemini_configured ? 'bg-success' : 'bg-info');
+        text.textContent = health.gemini_configured
+          ? ('API Online • ' + health.model)
+          : 'API Online • Offline Tools Ready';
+      } catch (err) {
+        dot.className = 'w-2 h-2 rounded-full bg-light-error';
+        text.textContent = 'API Offline';
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', function () {
+      initHero3D();
+      checkBackendHealth();
+    });
   </script>
+  <script src="app.js"></script>
 
 
 </body></html>

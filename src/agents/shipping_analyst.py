@@ -12,10 +12,12 @@ def shipping_analyst_node(state: OrderExceptionState) -> Dict[str, Any]:
     """Check shipment tracking first, then fetch delivery proof using shipment_id."""
     order_id = state["order_id"]
     case_description = state["case_description"]
+    order_context = state.get("order_analysis")
 
     user_prompt = (
         f"Order ID: {order_id}\n"
-        f"Case Description: {case_description}\n\n"
+        f"Case Description: {case_description}\n"
+        f"Known Order Analysis (may be None in parallel mode): {order_context}\n\n"
         "Call get_shipment_status(order_id). If a shipment_id is returned, "
         "call get_delivery_proof(shipment_id). Return your structured AgentFinding."
     )

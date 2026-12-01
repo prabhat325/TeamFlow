@@ -61,6 +61,42 @@
           "unit_price": 299.0
         }
       ]
+    },
+    "ORD-1004": {
+      "order_id": "ORD-1004",
+      "customer_id": "CUST-504",
+      "customer_tier": "gold",
+      "order_date": "2026-11-24",
+      "status": "delivered",
+      "total_amount": 119.0,
+      "currency": "USD",
+      "items": [
+        {
+          "sku": "SKU-WEBCAM-HD",
+          "name": "4K Studio Webcam",
+          "category": "electronics",
+          "quantity": 1,
+          "unit_price": 119.0
+        }
+      ]
+    },
+    "ORD-1005": {
+      "order_id": "ORD-1005",
+      "customer_id": "CUST-505",
+      "customer_tier": "silver",
+      "order_date": "2026-11-25",
+      "status": "delivered",
+      "total_amount": 179.0,
+      "currency": "USD",
+      "items": [
+        {
+          "sku": "SKU-KEYBOARD-PRO",
+          "name": "Tactile Mechanical Keyboard",
+          "category": "electronics",
+          "quantity": 1,
+          "unit_price": 179.0
+        }
+      ]
     }
   },
   "payments": {
@@ -90,6 +126,24 @@
       "amount": 299.0,
       "refunded_amount": 0.0,
       "chargeback_open": true
+    },
+    "ORD-1004": {
+      "payment_id": "PAY-9004",
+      "order_id": "ORD-1004",
+      "method": "credit_card",
+      "status": "captured",
+      "amount": 119.0,
+      "refunded_amount": 0.0,
+      "chargeback_open": false
+    },
+    "ORD-1005": {
+      "payment_id": "PAY-9005",
+      "order_id": "ORD-1005",
+      "method": "credit_card",
+      "status": "captured",
+      "amount": 179.0,
+      "refunded_amount": 0.0,
+      "chargeback_open": false
     }
   },
   "shipments": {
@@ -128,6 +182,30 @@
       "delivered_date": null,
       "last_location": "Memphis Hub, TN",
       "delay_reason": "Severe weather hub backlog"
+    },
+    "ORD-1004": {
+      "shipment_id": "SHP-7004",
+      "order_id": "ORD-1004",
+      "carrier": "FastShip",
+      "tracking_number": "FS888222111",
+      "status": "delivered",
+      "shipped_date": "2026-11-25",
+      "estimated_delivery": "2026-11-27",
+      "delivered_date": "2026-11-27",
+      "last_location": "Seattle, WA",
+      "delay_reason": null
+    },
+    "ORD-1005": {
+      "shipment_id": "SHP-7005",
+      "order_id": "ORD-1005",
+      "carrier": "ParcelGo",
+      "tracking_number": "PG444999222",
+      "status": "delivered",
+      "shipped_date": "2026-11-26",
+      "estimated_delivery": "2026-11-28",
+      "delivered_date": "2026-11-28",
+      "last_location": "Denver, CO",
+      "delay_reason": null
     }
   },
   "delivery_proofs": {
@@ -148,6 +226,24 @@
       "timestamp": "2026-10-05T11:05:00Z",
       "damage_noted": false,
       "notes": "Delivered in good condition."
+    },
+    "SHP-7004": {
+      "shipment_id": "SHP-7004",
+      "signed_by": null,
+      "photo_verified": false,
+      "delivery_location": "Mailroom",
+      "timestamp": "2026-11-27T16:40:00Z",
+      "damage_noted": false,
+      "notes": "Left unattended without signature or delivery photo."
+    },
+    "SHP-7005": {
+      "shipment_id": "SHP-7005",
+      "signed_by": "Customer",
+      "photo_verified": true,
+      "delivery_location": "Front Porch",
+      "timestamp": "2026-11-28T13:15:00Z",
+      "damage_noted": true,
+      "notes": "Water and impact damage documented on package arrival."
     }
   },
   "inventory": {
@@ -171,6 +267,20 @@
       "available_quantity": 0,
       "warehouse": "WH-WEST",
       "restock_date": "2026-12-10"
+    },
+    "SKU-WEBCAM-HD": {
+      "sku": "SKU-WEBCAM-HD",
+      "in_stock": true,
+      "available_quantity": 18,
+      "warehouse": "WH-CENTRAL",
+      "restock_date": null
+    },
+    "SKU-KEYBOARD-PRO": {
+      "sku": "SKU-KEYBOARD-PRO",
+      "in_stock": false,
+      "available_quantity": 0,
+      "warehouse": "WH-EAST",
+      "restock_date": "2026-12-14"
     }
   },
   "return_policies": {

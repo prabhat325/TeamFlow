@@ -176,7 +176,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Shared App Shell Header -->
     <header class="sticky top-0 z-30 border-b border-light-outline-variant bg-light-surface-container-lowest">
       <div class="max-w-[1360px] mx-auto px-6 h-16 flex items-center justify-between gap-6">
-        <a href="../landing-auth/LandingAuth.html" class="flex items-center gap-2.5 text-light-on-surface">
+        <a href="landing.html" class="flex items-center gap-2.5 text-light-on-surface">
           <span class="w-9 h-9 rounded bg-light-primary text-light-on-primary inline-flex items-center justify-center">
             <span class="material-symbols-outlined text-title-lg" aria-hidden="true">hub</span>
           </span>
@@ -184,10 +184,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </a>
 
         <nav aria-label="Primary" class="hidden md:flex items-center gap-2">
-          <a href="../user-dashboard/UserDashboard.html" class="px-3 py-1.5 rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low font-label text-label-lg transition-colors duration-state-change">Dashboard</a>
-          <a href="../ticket-agent-runner/TicketAgentRunner.html" class="px-3 py-1.5 rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low font-label text-label-lg transition-colors duration-state-change">Agent Runner</a>
-          <a href="../comparison-metrics/ComparisonMetrics.html" aria-current="page" class="px-3 py-1.5 rounded bg-light-surface-container text-light-primary font-label text-label-lg">Compare &amp; Metrics</a>
+          <a href="userdashboard.html" class="px-3 py-1.5 rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low font-label text-label-lg transition-colors duration-state-change">Dashboard</a>
+          <a href="ticketandagentrunner.html" class="px-3 py-1.5 rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low font-label text-label-lg transition-colors duration-state-change">Agent Runner</a>
+          <a href="comparisonmetrics.html" aria-current="page" class="px-3 py-1.5 rounded bg-light-surface-container text-light-primary font-label text-label-lg">Compare &amp; Metrics</a>
         </nav>
+
+        <span id="compare-api-pill" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm">Checking API...</span>
       </div>
     </header>
 
@@ -197,74 +199,85 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="flex flex-col gap-1">
           <div class="flex flex-wrap items-center gap-2.5">
             <h1 class="font-headline text-headline-lg text-light-on-surface">Comparison &amp; Metrics</h1>
-            <span class="px-2.5 py-0.5 rounded bg-light-surface-container font-mono text-mono-sm text-light-primary">CASE-2026-001</span>
+            <span id="compare-case-badge" class="px-2.5 py-0.5 rounded bg-light-surface-container font-mono text-mono-sm text-light-primary">CASE-01 • ORD-1001</span>
           </div>
           <p class="font-body text-body-md text-light-on-surface-variant">
             Side-by-side recommendation accuracy, latency, token spend, tool calls, and estimated cost across all four workflows.
           </p>
         </div>
 
-        <button id="compare-btn" type="button" onclick="runCompareAll()" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
-          <span id="compare-btn-label" data-design-text-token="label-lg">Run All 4 &amp; Compare</span>
-        </button>
+        <div class="flex flex-wrap items-center gap-3">
+          <select id="compare-case-select" onchange="onSelectCompareCase()" class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-body text-body-md text-light-on-surface">
+            <option value="">Loading cases...</option>
+          </select>
+          <label class="inline-flex items-center gap-2 px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface cursor-pointer">
+            <input id="compare-simulate-toggle" type="checkbox" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+            <span>Offline Tools</span>
+          </label>
+          <button id="compare-btn" type="button" onclick="runCompareAll()" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+            <span id="compare-btn-label" data-design-text-token="label-lg">Run All 4 &amp; Compare</span>
+          </button>
+        </div>
       </div>
+
+      <div id="compare-error-banner" class="hidden rounded bg-light-error-container text-light-on-error-container px-4 py-2.5 font-mono text-mono-sm"></div>
 
       <!-- Side-by-Side Decision Cards -->
       <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 perspective-stage">
-        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="tilt-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-5 flex flex-col justify-between gap-3">
+        <article id="card-single" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="tilt-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-5 flex flex-col justify-between gap-3">
           <header class="flex items-center justify-between gap-2">
             <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Single</h2>
-            <span class="px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm tabular-nums">78%</span>
+            <span id="score-single" class="px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm tabular-nums">--</span>
           </header>
-          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-balance">
-            Skipped check_inventory; flagged manual review.
+          <p id="summary-single" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-balance">
+            1 generalist agent with all 7 tools. Click "Run All 4 &amp; Compare" to measure.
           </p>
           <footer class="pt-3 border-t border-light-outline-variant flex items-center justify-between font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
-            <span>1,890 ms</span>
-            <span>$0.0048</span>
+            <span id="lat-single">-- ms</span>
+            <span id="cost-single">$0.0000</span>
           </footer>
         </article>
 
-        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="tilt-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-5 flex flex-col justify-between gap-3">
+        <article id="card-sequential" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="tilt-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-5 flex flex-col justify-between gap-3">
           <header class="flex items-center justify-between gap-2">
             <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Sequential</h2>
-            <span class="px-2 py-0.5 rounded-full bg-info-container text-on-info-container font-label text-label-sm tabular-nums">89%</span>
+            <span id="score-sequential" class="px-2 py-0.5 rounded-full bg-info-container text-on-info-container font-label text-label-sm tabular-nums">--</span>
           </header>
-          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-balance">
-            Approved replacement; highest end-to-end latency.
+          <p id="summary-sequential" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-balance">
+            4-stage specialist chain passing OrderExceptionState sequentially.
           </p>
           <footer class="pt-3 border-t border-light-outline-variant flex items-center justify-between font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
-            <span>2,120 ms</span>
-            <span>$0.0086</span>
+            <span id="lat-sequential">-- ms</span>
+            <span id="cost-sequential">$0.0000</span>
           </footer>
         </article>
 
-        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="tilt-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-5 flex flex-col justify-between gap-3">
+        <article id="card-parallel" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="tilt-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-5 flex flex-col justify-between gap-3">
           <header class="flex items-center justify-between gap-2">
             <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Parallel</h2>
-            <span class="px-2 py-0.5 rounded-full bg-info-container text-on-info-container font-label text-label-sm tabular-nums">91%</span>
+            <span id="score-parallel" class="px-2 py-0.5 rounded-full bg-info-container text-on-info-container font-label text-label-sm tabular-nums">--</span>
           </header>
-          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-balance">
-            Fastest execution via asyncio.gather fan-out.
+          <p id="summary-parallel" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-balance">
+            Concurrent specialists converging into deterministic merge_parallel node.
           </p>
           <footer class="pt-3 border-t border-light-outline-variant flex items-center justify-between font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
-            <span>920 ms</span>
-            <span>$0.0114</span>
+            <span id="lat-parallel">-- ms</span>
+            <span id="cost-parallel">$0.0000</span>
           </footer>
         </article>
 
-        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="tilt-card rounded-md bg-light-surface-container-lowest border-2 border-light-primary p-5 flex flex-col justify-between gap-3">
+        <article id="card-hybrid" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="tilt-card rounded-md bg-light-surface-container-lowest border-2 border-light-primary p-5 flex flex-col justify-between gap-3">
           <header class="flex items-center justify-between gap-2">
             <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-primary">Hybrid</h2>
-            <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm tabular-nums">96% Best</span>
+            <span id="score-hybrid" class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm tabular-nums">--</span>
           </header>
-          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface text-balance">
-            Order intake + parallel checks + Resolution Reviewer.
+          <p id="summary-hybrid" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface text-balance">
+            Fan-out specialists → sync_barrier → LLM Resolution Reviewer.
           </p>
           <footer class="pt-3 border-t border-light-outline-variant flex items-center justify-between font-mono text-mono-sm text-light-primary tabular-nums">
-            <span>1,140 ms</span>
-            <span>$0.0098</span>
+            <span id="lat-hybrid">-- ms</span>
+            <span id="cost-hybrid">$0.0000</span>
           </footer>
         </article>
       </section>
@@ -273,7 +286,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-5 flex flex-col gap-4">
           <header class="flex items-center justify-between">
-            <h3 class="font-title text-title-md text-light-on-surface">Latency (ms) vs. Accuracy (%)</h3>
+            <h3 class="font-title text-title-md text-light-on-surface">Latency (ms) vs. Score (%)</h3>
           </header>
           <div class="h-64">
             <canvas id="latency-chart"></canvas>
@@ -296,45 +309,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
             <tr>
               <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">Architecture</span></th>
+              <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">Action</span></th>
               <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">Latency (ms)</span></th>
               <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">Total Tokens</span></th>
               <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">Tool Calls</span></th>
               <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">Est. Cost</span></th>
-              <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">Accuracy / Score</span></th>
+              <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">Score</span></th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-light-outline-variant tabular-nums">
-            <tr class="hover:bg-light-surface-container-low">
-              <td class="px-4 py-3 font-label text-label-lg text-light-on-surface">Single</td>
-              <td class="px-4 py-3 font-mono text-mono-md text-light-on-surface">1,890 ms</td>
-              <td class="px-4 py-3 font-mono text-mono-md text-light-on-surface">2,410</td>
-              <td class="px-4 py-3 font-mono text-mono-md text-light-on-surface">3</td>
-              <td class="px-4 py-3 font-mono text-mono-md text-light-on-surface">$0.0048</td>
-              <td class="px-4 py-3 font-mono text-mono-md text-warning">78%</td>
-            </tr>
-            <tr class="hover:bg-light-surface-container-low">
-              <td class="px-4 py-3 font-label text-label-lg text-light-on-surface">Sequential</td>
-              <td class="px-4 py-3 font-mono text-mono-md text-light-on-surface">2,120 ms</td>
-              <td class="px-4 py-3 font-mono text-mono-md text-light-on-surface">3,480</td>
-              <td class="px-4 py-3 font-mono text-mono-md text-light-on-surface">5</td>
-              <td class="px-4 py-3 font-mono text-mono-md text-light-on-surface">$0.0086</td>
-              <td class="px-4 py-3 font-mono text-mono-md text-info">89%</td>
-            </tr>
-            <tr class="hover:bg-light-surface-container-low">
-              <td class="px-4 py-3 font-label text-label-lg text-light-on-surface">Parallel</td>
-              <td class="px-4 py-3 font-mono text-mono-md text-light-on-surface">920 ms</td>
-              <td class="px-4 py-3 font-mono text-mono-md text-light-on-surface">4,150</td>
-              <td class="px-4 py-3 font-mono text-mono-md text-light-on-surface">5</td>
-              <td class="px-4 py-3 font-mono text-mono-md text-light-on-surface">$0.0114</td>
-              <td class="px-4 py-3 font-mono text-mono-md text-info">91%</td>
-            </tr>
-            <tr class="bg-light-surface-container-low">
-              <td class="px-4 py-3 font-label text-label-lg text-light-primary">Hybrid</td>
-              <td class="px-4 py-3 font-mono text-mono-md text-light-primary">1,140 ms</td>
-              <td class="px-4 py-3 font-mono text-mono-md text-light-primary">3,820</td>
-              <td class="px-4 py-3 font-mono text-mono-md text-light-primary">5</td>
-              <td class="px-4 py-3 font-mono text-mono-md text-light-primary">$0.0098</td>
-              <td class="px-4 py-3 font-mono text-mono-md text-success">96%</td>
+          <tbody id="metrics-table-body" class="divide-y divide-light-outline-variant tabular-nums">
+            <tr>
+              <td colspan="7" class="px-4 py-6 text-center font-body text-body-md text-light-on-surface-variant">Run a 4-way comparison to inspect live per-workflow metrics.</td>
             </tr>
           </tbody>
         </table>
@@ -349,8 +334,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </footer>
   </div>
 
+  <script src="app.js"></script>
   <script>
     var latencyChart, tokensChart;
+    var compareCases = [];
+    var selectedCompareCase = null;
 
     function initCharts() {
       if (typeof Chart === 'undefined') return;
@@ -363,14 +351,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           datasets: [
             {
               label: 'Latency (ms)',
-              data: [1890, 2120, 920, 1140],
+              data: [0, 0, 0, 0],
               backgroundColor: '#1D4ED8',
               borderRadius: 6,
               yAxisID: 'y'
             },
             {
-              label: 'Accuracy (%)',
-              data: [78, 89, 91, 96],
+              label: 'Score (%)',
+              data: [0, 0, 0, 0],
               type: 'line',
               borderColor: '#15803D',
               backgroundColor: '#15803D',
@@ -396,14 +384,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           datasets: [
             {
               label: 'Total Tokens',
-              data: [2410, 3480, 4150, 3820],
+              data: [0, 0, 0, 0],
               backgroundColor: '#4D5B94',
               borderRadius: 6,
               yAxisID: 'y'
             },
             {
               label: 'Tool Calls',
-              data: [2, 3, 4, 4],
+              data: [0, 0, 0, 0],
               type: 'line',
               borderColor: '#7F2500',
               backgroundColor: '#7F2500',
@@ -417,28 +405,209 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           maintainAspectRatio: false,
           scales: {
             y: { beginAtZero: true, title: { display: true, text: 'Tokens' } },
-            y1: { beginAtZero: true, max: 6, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Calls' } }
+            y1: { beginAtZero: true, suggestedMax: 8, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Calls' } }
           }
         }
       });
     }
 
-    function runCompareAll() {
-      var btn = document.getElementById('compare-btn');
-      var label = document.getElementById('compare-btn-label');
-      btn.disabled = true;
-      label.textContent = 'Running All 4...';
-      setTimeout(function () {
-        btn.disabled = false;
-        label.textContent = 'Run All 4 & Compare';
-        if (latencyChart) {
-          latencyChart.data.datasets[0].data = [1840, 2060, 895, 1110];
-          latencyChart.update();
-        }
-      }, 900);
+    function onSelectCompareCase() {
+      var cid = document.getElementById('compare-case-select').value;
+      selectedCompareCase = compareCases.find(function (c) { return c.case_id === cid; }) || null;
+      if (selectedCompareCase) {
+        document.getElementById('compare-case-badge').textContent = selectedCompareCase.case_id + ' • ' + selectedCompareCase.order_id;
+      }
     }
 
-    window.addEventListener('DOMContentLoaded', initCharts);
+    function renderComparisonResults(results, scores) {
+      var order = ['single', 'sequential', 'parallel', 'hybrid'];
+      var byMode = {};
+      results.forEach(function (r) { byMode[r.workflow_type] = r; });
+
+      var latencies = [];
+      var scoreVals = [];
+      var tokenVals = [];
+      var toolVals = [];
+      var tableRows = [];
+
+      order.forEach(function (mode) {
+        var r = byMode[mode];
+        if (!r) {
+          latencies.push(0); scoreVals.push(0); tokenVals.push(0); toolVals.push(0);
+          return;
+        }
+        var m = r.metrics || {};
+        var sc = (scores && scores[mode]) ? scores[mode].score : Math.round((r.confidence || 0) * 100);
+        var lat = Math.round(m.latency_ms || 0);
+        var tok = m.total_tokens || 0;
+        var tools = m.tool_calls_count || 0;
+        var cost = Number(m.estimated_cost_usd || 0).toFixed(4);
+
+        latencies.push(lat);
+        scoreVals.push(sc);
+        tokenVals.push(tok);
+        toolVals.push(tools);
+
+        document.getElementById('score-' + mode).textContent = sc + '%';
+        document.getElementById('summary-' + mode).textContent = r.summary || r.recommended_action;
+        document.getElementById('lat-' + mode).textContent = lat + ' ms';
+        document.getElementById('cost-' + mode).textContent = '$' + cost;
+
+        var highlight = mode === 'hybrid' ? 'bg-light-surface-container-low text-light-primary' : 'hover:bg-light-surface-container-low text-light-on-surface';
+        tableRows.push(
+          '<tr class="' + highlight + '">' +
+            '<td class="px-4 py-3 font-label text-label-lg capitalize">' + TeamFlowAPI.escapeHtml(mode) + '</td>' +
+            '<td class="px-4 py-3 font-mono text-mono-sm">' + TeamFlowAPI.escapeHtml(r.recommended_action) + '</td>' +
+            '<td class="px-4 py-3 font-mono text-mono-md">' + lat + ' ms</td>' +
+            '<td class="px-4 py-3 font-mono text-mono-md">' + tok + '</td>' +
+            '<td class="px-4 py-3 font-mono text-mono-md">' + tools + '</td>' +
+            '<td class="px-4 py-3 font-mono text-mono-md">$' + cost + '</td>' +
+            '<td class="px-4 py-3 font-mono text-mono-md font-semibold">' + sc + '%</td>' +
+          '</tr>'
+        );
+      });
+
+      document.getElementById('metrics-table-body').innerHTML = tableRows.join('');
+      if (latencyChart) {
+        latencyChart.data.datasets[0].data = latencies;
+        latencyChart.data.datasets[1].data = scoreVals;
+        latencyChart.update();
+      }
+      if (tokensChart) {
+        tokensChart.data.datasets[0].data = tokenVals;
+        tokensChart.data.datasets[1].data = toolVals;
+        tokensChart.update();
+      }
+    }
+
+    function renderSavedSummary(summary) {
+      var order = ['single', 'sequential', 'parallel', 'hybrid'];
+      var latencies = [];
+      var scoreVals = [];
+      var tokenVals = [];
+      var toolVals = [];
+      var tableRows = [];
+
+      order.forEach(function (mode) {
+        var s = summary[mode];
+        if (!s || !s.runs) {
+          latencies.push(0); scoreVals.push(0); tokenVals.push(0); toolVals.push(0);
+          return;
+        }
+        var lat = Math.round(s.avg_latency_ms || 0);
+        var tok = Math.round(s.avg_total_tokens || 0);
+        var tools = Number(s.avg_tool_calls || 0);
+        var cost = Number(s.total_cost_usd || 0).toFixed(4);
+        var sc = Math.round(s.avg_score || 0);
+
+        latencies.push(lat);
+        scoreVals.push(sc);
+        tokenVals.push(tok);
+        toolVals.push(tools);
+
+        document.getElementById('score-' + mode).textContent = sc + '%';
+        document.getElementById('lat-' + mode).textContent = lat + ' ms';
+        document.getElementById('cost-' + mode).textContent = '$' + cost;
+
+        tableRows.push(
+          '<tr class="' + (mode === 'hybrid' ? 'bg-light-surface-container-low text-light-primary' : 'hover:bg-light-surface-container-low') + '">' +
+            '<td class="px-4 py-3 font-label text-label-lg capitalize">' + mode + '</td>' +
+            '<td class="px-4 py-3 font-mono text-mono-sm">Avg (' + s.runs + ' runs)</td>' +
+            '<td class="px-4 py-3 font-mono text-mono-md">' + lat + ' ms</td>' +
+            '<td class="px-4 py-3 font-mono text-mono-md">' + tok + '</td>' +
+            '<td class="px-4 py-3 font-mono text-mono-md">' + tools + '</td>' +
+            '<td class="px-4 py-3 font-mono text-mono-md">$' + cost + '</td>' +
+            '<td class="px-4 py-3 font-mono text-mono-md font-semibold">' + sc + '%</td>' +
+          '</tr>'
+        );
+      });
+
+      if (tableRows.length) {
+        document.getElementById('metrics-table-body').innerHTML = tableRows.join('');
+      }
+      if (latencyChart) {
+        latencyChart.data.datasets[0].data = latencies;
+        latencyChart.data.datasets[1].data = scoreVals;
+        latencyChart.update();
+      }
+      if (tokensChart) {
+        tokensChart.data.datasets[0].data = tokenVals;
+        tokensChart.data.datasets[1].data = toolVals;
+        tokensChart.update();
+      }
+    }
+
+    async function runCompareAll() {
+      var btn = document.getElementById('compare-btn');
+      var label = document.getElementById('compare-btn-label');
+      var errBanner = document.getElementById('compare-error-banner');
+      errBanner.classList.add('hidden');
+
+      var target = selectedCompareCase || {
+        order_id: 'ORD-1001',
+        case_description: 'Headphones box arrived crushed on one corner.',
+        claim_reason: 'damaged'
+      };
+
+      btn.disabled = true;
+      label.textContent = 'Running All 4...';
+
+      try {
+        var data = await TeamFlowAPI.compareWorkflows({
+          order_id: target.order_id,
+          case_description: target.case_description,
+          claim_reason: target.claim_reason || 'general_exception',
+          simulate: Boolean(document.getElementById('compare-simulate-toggle').checked)
+        });
+        renderComparisonResults(data.results || [], data.scores || {});
+      } catch (err) {
+        errBanner.textContent = 'Comparison failed: ' + err.message;
+        errBanner.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        label.textContent = 'Run All 4 & Compare';
+      }
+    }
+
+    async function initComparisonPage() {
+      initCharts();
+      var params = TeamFlowAPI.getQueryParams();
+      var qOrderId = params.get('order_id');
+
+      try {
+        var [health, casesResp, bench] = await Promise.all([
+          TeamFlowAPI.getHealth(),
+          TeamFlowAPI.getCases(),
+          TeamFlowAPI.getBenchmark()
+        ]);
+        document.getElementById('compare-api-pill').textContent = health.gemini_configured ? ('Gemini: ' + health.model) : 'Offline Tool Mode Ready';
+        if (!health.gemini_configured) {
+          document.getElementById('compare-simulate-toggle').checked = true;
+        }
+
+        compareCases = casesResp.cases || [];
+        var select = document.getElementById('compare-case-select');
+        select.innerHTML = compareCases.map(function (c) {
+          return '<option value="' + TeamFlowAPI.escapeHtml(c.case_id) + '">' +
+            TeamFlowAPI.escapeHtml(c.case_id + ' • ' + c.order_id) +
+            '</option>';
+        }).join('');
+
+        var initial = compareCases.find(function (c) { return qOrderId && c.order_id === qOrderId; }) || compareCases[0];
+        if (initial) {
+          select.value = initial.case_id;
+          onSelectCompareCase();
+        }
+
+        if (bench && bench.has_benchmark && bench.summary) {
+          renderSavedSummary(bench.summary);
+        }
+      } catch (err) {
+        document.getElementById('compare-api-pill').textContent = 'API Offline';
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', initComparisonPage);
   </script>
 
 

@@ -176,7 +176,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Shared App Shell Header -->
     <header class="sticky top-0 z-30 border-b border-light-outline-variant bg-light-surface-container-lowest">
       <div class="max-w-[1360px] mx-auto px-6 h-16 flex items-center justify-between gap-6">
-        <a href="../landing-auth/LandingAuth.html" class="flex items-center gap-2.5 text-light-on-surface">
+        <a href="landing.html" class="flex items-center gap-2.5 text-light-on-surface">
           <span class="w-9 h-9 rounded bg-light-primary text-light-on-primary inline-flex items-center justify-center">
             <span class="material-symbols-outlined text-title-lg" aria-hidden="true">hub</span>
           </span>
@@ -184,10 +184,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </a>
 
         <nav aria-label="Primary" class="hidden md:flex items-center gap-2">
-          <a href="../user-dashboard/UserDashboard.html" aria-current="page" class="px-3 py-1.5 rounded bg-light-surface-container text-light-primary font-label text-label-lg">Dashboard</a>
-          <a href="../ticket-agent-runner/TicketAgentRunner.html" class="px-3 py-1.5 rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low font-label text-label-lg transition-colors duration-state-change">Agent Runner</a>
-          <a href="../comparison-metrics/ComparisonMetrics.html" class="px-3 py-1.5 rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low font-label text-label-lg transition-colors duration-state-change">Compare &amp; Metrics</a>
+          <a href="userdashboard.html" aria-current="page" class="px-3 py-1.5 rounded bg-light-surface-container text-light-primary font-label text-label-lg">Dashboard</a>
+          <a href="ticketandagentrunner.html" class="px-3 py-1.5 rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low font-label text-label-lg transition-colors duration-state-change">Agent Runner</a>
+          <a href="comparisonmetrics.html" class="px-3 py-1.5 rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low font-label text-label-lg transition-colors duration-state-change">Compare &amp; Metrics</a>
         </nav>
+
+        <span id="user-session-pill" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm"></span>
       </div>
     </header>
 
@@ -212,23 +214,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 perspective-stage">
         <article class="tilt-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-1">
           <span class="font-label text-label-md text-light-on-surface-variant">Exception Cases</span>
-          <span class="font-headline text-headline-md text-light-on-surface tabular-nums">8</span>
-          <span class="font-mono text-mono-sm text-light-on-surface-variant">Active queue</span>
+          <span id="kpi-cases-count" class="font-headline text-headline-md text-light-on-surface tabular-nums">--</span>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant">Mock DB + custom queue</span>
         </article>
         <article class="tilt-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-1">
-          <span class="font-label text-label-md text-light-on-surface-variant">Hybrid Accuracy</span>
-          <span class="font-headline text-headline-md text-success tabular-nums">94.2%</span>
-          <span class="font-mono text-mono-sm text-light-on-surface-variant">vs. 78.0% Single-Agent</span>
+          <span class="font-label text-label-md text-light-on-surface-variant">Hybrid Score</span>
+          <span id="kpi-hybrid-score" class="font-headline text-headline-md text-success tabular-nums">--</span>
+          <span id="kpi-single-sub" class="font-mono text-mono-sm text-light-on-surface-variant">Run compare to measure</span>
         </article>
         <article class="tilt-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-1">
-          <span class="font-label text-label-md text-light-on-surface-variant">Median Latency</span>
-          <span class="font-headline text-headline-md text-light-on-surface tabular-nums">1,140 ms</span>
+          <span class="font-label text-label-md text-light-on-surface-variant">Avg Hybrid Latency</span>
+          <span id="kpi-median-latency" class="font-headline text-headline-md text-light-on-surface tabular-nums">--</span>
           <span class="font-mono text-mono-sm text-light-on-surface-variant">Fan-out sync barrier</span>
         </article>
         <article class="tilt-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-1">
           <span class="font-label text-label-md text-light-on-surface-variant">Saved Traces</span>
-          <span class="font-headline text-headline-md text-light-primary tabular-nums">32</span>
-          <span class="font-mono text-mono-sm text-light-on-surface-variant">Across 4 workflows</span>
+          <span id="kpi-traces-count" class="font-headline text-headline-md text-light-primary tabular-nums">0</span>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant">Persisted in outputs/traces</span>
         </article>
       </section>
 
@@ -250,7 +252,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                     <span data-design-text-token="label-md">Exception</span>
                   </th>
                   <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant">
-                    <span data-design-text-token="label-md">Recommendation</span>
+                    <span data-design-text-token="label-md">Expected / Status</span>
                   </th>
                   <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant text-right">
                     <span data-design-text-token="label-md">Action</span>
@@ -258,60 +260,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 </tr>
               </thead>
               <tbody id="ticket-table-body" class="divide-y divide-light-outline-variant">
-                <tr onclick="selectTicket(&#39;CASE-2026-001&#39;)" class="cursor-pointer bg-light-surface-container-low hover:bg-light-surface-container transition-colors duration-state-change">
-                  <td class="px-4 py-3.5 font-mono text-mono-md text-light-primary tabular-nums">CASE-2026-001</td>
-                  <td class="px-4 py-3.5 font-mono text-mono-md text-light-on-surface tabular-nums">ORD-99421</td>
-                  <td class="px-4 py-3.5 font-body text-body-md text-light-on-surface">Delivered unsigned, not received</td>
-                  <td class="px-4 py-3.5">
-                    <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
-                      <span data-design-text-token="label-sm">Approve</span>
-                    </span>
-                  </td>
-                  <td class="px-4 py-3.5 text-right">
-                    <a href="../ticket-agent-runner/TicketAgentRunner.html" class="font-label text-label-md text-light-primary hover:underline">Run</a>
-                  </td>
-                </tr>
-
-                <tr onclick="selectTicket(&#39;CASE-2026-002&#39;)" class="cursor-pointer hover:bg-light-surface-container-low transition-colors duration-state-change">
-                  <td class="px-4 py-3.5 font-mono text-mono-md text-light-primary tabular-nums">CASE-2026-002</td>
-                  <td class="px-4 py-3.5 font-mono text-mono-md text-light-on-surface tabular-nums">ORD-99428</td>
-                  <td class="px-4 py-3.5 font-body text-body-md text-light-on-surface">Damaged in transit flag</td>
-                  <td class="px-4 py-3.5">
-                    <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
-                      <span data-design-text-token="label-sm">Approve</span>
-                    </span>
-                  </td>
-                  <td class="px-4 py-3.5 text-right">
-                    <a href="../ticket-agent-runner/TicketAgentRunner.html" class="font-label text-label-md text-light-primary hover:underline">Run</a>
-                  </td>
-                </tr>
-
-                <tr onclick="selectTicket(&#39;CASE-2026-003&#39;)" class="cursor-pointer hover:bg-light-surface-container-low transition-colors duration-state-change">
-                  <td class="px-4 py-3.5 font-mono text-mono-md text-light-primary tabular-nums">CASE-2026-003</td>
-                  <td class="px-4 py-3.5 font-mono text-mono-md text-light-on-surface tabular-nums">ORD-99435</td>
-                  <td class="px-4 py-3.5 font-body text-body-md text-light-on-surface">Out-of-stock replacement SKU</td>
-                  <td class="px-4 py-3.5">
-                    <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center px-2.5 py-1 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">
-                      <span data-design-text-token="label-sm">Escalate</span>
-                    </span>
-                  </td>
-                  <td class="px-4 py-3.5 text-right">
-                    <a href="../ticket-agent-runner/TicketAgentRunner.html" class="font-label text-label-md text-light-primary hover:underline">Run</a>
-                  </td>
-                </tr>
-
-                <tr onclick="selectTicket(&#39;CASE-2026-004&#39;)" class="cursor-pointer hover:bg-light-surface-container-low transition-colors duration-state-change">
-                  <td class="px-4 py-3.5 font-mono text-mono-md text-light-primary tabular-nums">CASE-2026-004</td>
-                  <td class="px-4 py-3.5 font-mono text-mono-md text-light-on-surface tabular-nums">ORD-99440</td>
-                  <td class="px-4 py-3.5 font-body text-body-md text-light-on-surface">Expired return window + disputed pay</td>
-                  <td class="px-4 py-3.5">
-                    <span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center px-2.5 py-1 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm">
-                      <span data-design-text-token="label-sm">Hold</span>
-                    </span>
-                  </td>
-                  <td class="px-4 py-3.5 text-right">
-                    <a href="../ticket-agent-runner/TicketAgentRunner.html" class="font-label text-label-md text-light-primary hover:underline">Run</a>
-                  </td>
+                <tr>
+                  <td colspan="5" class="px-4 py-6 text-center font-body text-body-md text-light-on-surface-variant">Loading cases from backend API...</td>
                 </tr>
               </tbody>
             </table>
@@ -323,55 +273,55 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <header class="flex items-center justify-between gap-3 pb-3 border-b border-light-outline-variant">
             <div class="flex items-center gap-2">
               <span class="material-symbols-outlined text-light-primary text-title-md" aria-hidden="true">history</span>
-              <h2 id="panel-ticket-title" class="font-title text-title-lg text-light-on-surface">CASE-2026-001 • ORD-99421</h2>
+              <h2 id="panel-ticket-title" class="font-title text-title-lg text-light-on-surface">Select a case</h2>
             </div>
-            <a href="../ticket-agent-runner/TicketAgentRunner.html" class="px-3 py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container transition-colors duration-state-change">
+            <a id="panel-open-runner" href="ticketandagentrunner.html" class="px-3 py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container transition-colors duration-state-change">
               Open Runner
             </a>
           </header>
 
-          <!-- Clean 3D-Perspective Hybrid Hand-off Summary -->
+          <!-- Clean Hybrid Hand-off Summary -->
           <div class="rounded bg-light-surface-container-low border border-light-outline-variant p-3.5 flex flex-col gap-2">
             <div class="flex items-center justify-between">
               <span class="font-label text-label-sm text-light-on-surface-variant">Hybrid Hand-off Pipeline</span>
-              <span class="font-mono text-mono-sm text-light-primary tabular-nums">1,140 ms</span>
+              <span id="panel-pipeline-latency" class="font-mono text-mono-sm text-light-primary tabular-nums">Ready</span>
             </div>
             <div class="grid grid-cols-3 gap-2 text-center">
               <div class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-2">
-                <span class="block font-label text-label-sm text-light-on-surface">Order Analyst</span>
-                <span class="block font-mono text-mono-sm text-light-on-surface-variant">get_order</span>
+                <span class="block font-label text-label-sm text-light-on-surface">Fan-Out</span>
+                <span class="block font-mono text-mono-sm text-light-on-surface-variant">Order + Ship + Policy</span>
               </div>
               <div class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-2">
-                <span class="block font-label text-label-sm text-light-on-surface">Fan-Out</span>
-                <span class="block font-mono text-mono-sm text-light-on-surface-variant">Shipping + Policy</span>
+                <span class="block font-label text-label-sm text-light-on-surface">Barrier</span>
+                <span class="block font-mono text-mono-sm text-light-on-surface-variant">sync_barrier</span>
               </div>
               <div class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-2">
                 <span class="block font-label text-label-sm text-light-primary">Reviewer</span>
-                <span class="block font-mono text-mono-sm text-success">Synthesis</span>
+                <span class="block font-mono text-mono-sm text-success">Resolution</span>
               </div>
             </div>
           </div>
 
           <!-- Accordion: CaseState Conversation & Findings -->
           <div class="flex flex-col gap-2">
-            <button type="button" onclick="toggleAccordion(&#39;conv-body&#39;)" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded bg-light-surface-container-low border border-light-outline-variant font-label text-label-lg text-light-on-surface">
+            <button type="button" onclick="toggleAccordion('conv-body')" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded bg-light-surface-container-low border border-light-outline-variant font-label text-label-lg text-light-on-surface">
               <span class="inline-flex items-center gap-2">
                 <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">chat</span>
-                Customer Issue &amp; Resolution
+                Customer Issue &amp; Latest Finding
               </span>
               <span class="material-symbols-outlined text-title-md" aria-hidden="true">expand_more</span>
             </button>
             <div id="conv-body" class="rounded bg-light-surface-container-low p-3.5 flex flex-col gap-2.5 border border-light-outline-variant">
               <div class="flex flex-col gap-0.5">
-                <span class="font-label text-label-sm text-light-on-surface-variant">customer_issue</span>
+                <span class="font-label text-label-sm text-light-on-surface-variant">case_description</span>
                 <p id="panel-customer-msg" class="font-body text-body-md text-light-on-surface">
-                  Package marked delivered 3 days ago, but customer never received it. Requests replacement.
+                  Select a case from the queue to inspect details.
                 </p>
               </div>
               <div class="flex flex-col gap-0.5 pt-2 border-t border-light-outline-variant">
-                <span class="font-label text-label-sm text-light-primary">Resolution Reviewer (final_recommendation)</span>
+                <span class="font-label text-label-sm text-light-primary">Order &amp; Latest Trace Summary</span>
                 <p id="panel-agent-msg" class="font-body text-body-md text-light-on-surface-variant">
-                  Order is paid ($149.99), ELEC-402 is in stock (12 units), and policy permits courtesy replacement for unsigned deliveries under $200.
+                  --
                 </p>
               </div>
             </div>
@@ -381,26 +331,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="flex flex-col gap-2">
             <h3 class="font-label text-label-md text-light-on-surface-variant">Execution History</h3>
             <div id="panel-run-history" class="flex flex-col gap-2">
-              <div class="flex items-center justify-between px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest">
-                <div class="flex items-center gap-2">
-                  <span class="font-label text-label-md text-light-on-surface">Hybrid</span>
-                  <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">HIGH</span>
-                </div>
-                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">1,140 ms • 5 tools</span>
-              </div>
-              <div class="flex items-center justify-between px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest">
-                <div class="flex items-center gap-2">
-                  <span class="font-label text-label-md text-light-on-surface">Parallel</span>
-                  <span class="px-2 py-0.5 rounded-full bg-info-container text-on-info-container font-label text-label-sm">91%</span>
-                </div>
-                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">920 ms • 5 tools</span>
-              </div>
-              <div class="flex items-center justify-between px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest">
-                <div class="flex items-center gap-2">
-                  <span class="font-label text-label-md text-light-on-surface">Single</span>
-                  <span class="px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">78%</span>
-                </div>
-                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">1,890 ms • 3 tools</span>
+              <div class="px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface-variant">
+                No execution traces recorded for this order yet.
               </div>
             </div>
           </div>
@@ -422,18 +354,31 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="grid grid-cols-2 gap-4">
             <div class="flex flex-col gap-1.5">
               <label for="new-ticket-id" class="font-label text-label-md text-light-on-surface">Case ID</label>
-              <input id="new-ticket-id" type="text" value="CASE-2026-005" required class="rounded border border-light-outline-variant px-3 py-2 font-mono text-mono-md text-light-on-surface">
+              <input id="new-ticket-id" type="text" value="CASE-06" required class="rounded border border-light-outline-variant px-3 py-2 font-mono text-mono-md text-light-on-surface">
             </div>
             <div class="flex flex-col gap-1.5">
               <label for="new-order-id" class="font-label text-label-md text-light-on-surface">Order ID</label>
-              <input id="new-order-id" type="text" value="ORD-99452" required class="rounded border border-light-outline-variant px-3 py-2 font-mono text-mono-md text-light-on-surface">
+              <input id="new-order-id" type="text" value="ORD-1001" required class="rounded border border-light-outline-variant px-3 py-2 font-mono text-mono-md text-light-on-surface">
             </div>
           </div>
 
           <div class="flex flex-col gap-1.5">
-            <label for="new-issue" class="font-label text-label-md text-light-on-surface">Customer Issue</label>
-            <textarea id="new-issue" rows="3" required class="rounded border border-light-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface">Carrier delayed shipment by 5 days; customer requests expedited reshipment.</textarea>
+            <label for="new-claim-reason" class="font-label text-label-md text-light-on-surface">Claim Reason</label>
+            <select id="new-claim-reason" class="rounded border border-light-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface">
+              <option value="damaged">damaged</option>
+              <option value="delayed">delayed</option>
+              <option value="missing_delivery">missing_delivery</option>
+              <option value="changed_mind">changed_mind</option>
+              <option value="general_exception">general_exception</option>
+            </select>
           </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="new-issue" class="font-label text-label-md text-light-on-surface">Customer Issue</label>
+            <textarea id="new-issue" rows="3" required class="rounded border border-light-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface">Headphones box arrived crushed on one corner; customer requests replacement.</textarea>
+          </div>
+
+          <div id="create-case-error" class="hidden rounded bg-light-error-container text-light-on-error-container px-3 py-2 font-mono text-mono-sm"></div>
 
           <footer class="flex items-center justify-end gap-3 pt-2">
             <button type="button" onclick="closeCreateModal()" class="px-4 py-2 rounded border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:bg-light-surface-container-low">Cancel</button>
@@ -451,44 +396,92 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </footer>
   </div>
 
+  <script src="app.js"></script>
   <script>
-    var ticketData = {
-      'CASE-2026-001': {
-        order: 'ORD-99421',
-        customer: 'Package marked delivered 3 days ago, but customer never received it. Requests replacement.',
-        agent: 'Order is paid ($149.99), ELEC-402 is in stock (12 units), and policy permits courtesy replacement for unsigned deliveries under $200.'
-      },
-      'CASE-2026-002': {
-        order: 'ORD-99428',
-        customer: 'Shipment arrived with carrier transit-damage flag on package scan.',
-        agent: 'get_shipment_status confirmed transit_exception=true; check_return_policy approved instant replacement.'
-      },
-      'CASE-2026-003': {
-        order: 'ORD-99435',
-        customer: 'Customer requested replacement for defective item, but SKU stock is depleted.',
-        agent: 'check_inventory returned 0 units in stock. Escalated with unresolved_conditions: offer refund or backorder.'
-      },
-      'CASE-2026-004': {
-        order: 'ORD-99440',
-        customer: 'Return requested 42 days after purchase with an active payment dispute.',
-        agent: 'get_payment_record flagged DISPUTED; check_return_policy exceeded 30-day window. Placed on Hold.'
+    var casesById = {};
+    var tracesList = [];
+    var selectedCaseId = null;
+
+    function buildRunnerHref(c) {
+      return 'ticketandagentrunner.html?case_id=' + encodeURIComponent(c.case_id) + '&order_id=' + encodeURIComponent(c.order_id);
+    }
+
+    function renderCasesTable(cases) {
+      var tbody = document.getElementById('ticket-table-body');
+      if (!cases || !cases.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-6 text-center font-body text-body-md text-light-on-surface-variant">No cases found. Create one above.</td></tr>';
+        return;
       }
-    };
+
+      tbody.innerHTML = cases.map(function (c) {
+        var isSelected = c.case_id === selectedCaseId;
+        var latestTrace = tracesList.find(function (t) { return t.order_id === c.order_id; });
+        var actionVal = latestTrace ? latestTrace.recommended_action : c.expected_action;
+        var style = TeamFlowAPI.formatActionStyle(actionVal);
+        var rowCls = isSelected
+          ? 'cursor-pointer bg-light-surface-container-low hover:bg-light-surface-container transition-colors duration-state-change'
+          : 'cursor-pointer hover:bg-light-surface-container-low transition-colors duration-state-change';
+        var desc = TeamFlowAPI.escapeHtml(c.case_description || '');
+        var shortDesc = desc.length > 52 ? desc.slice(0, 52) + '...' : desc;
+
+        return '<tr onclick="selectTicket(\'' + TeamFlowAPI.escapeHtml(c.case_id) + '\')" class="' + rowCls + '">' +
+          '<td class="px-4 py-3.5 font-mono text-mono-md text-light-primary tabular-nums">' + TeamFlowAPI.escapeHtml(c.case_id) + '</td>' +
+          '<td class="px-4 py-3.5 font-mono text-mono-md text-light-on-surface tabular-nums">' + TeamFlowAPI.escapeHtml(c.order_id) + '</td>' +
+          '<td class="px-4 py-3.5 font-body text-body-md text-light-on-surface">' + shortDesc + '</td>' +
+          '<td class="px-4 py-3.5"><span role="status" class="inline-flex items-center px-2.5 py-1 rounded-full ' + style.badgeClass + ' font-label text-label-sm">' + TeamFlowAPI.escapeHtml(style.shortLabel) + '</span></td>' +
+          '<td class="px-4 py-3.5 text-right"><a onclick="event.stopPropagation()" href="' + buildRunnerHref(c) + '" class="font-label text-label-md text-light-primary hover:underline">Run</a></td>' +
+          '</tr>';
+      }).join('');
+    }
 
     function selectTicket(id) {
-      var info = ticketData[id];
-      if (!info) return;
-      document.getElementById('panel-ticket-title').textContent = id + ' • ' + info.order;
-      document.getElementById('panel-customer-msg').textContent = info.customer;
-      document.getElementById('panel-agent-msg').textContent = info.agent;
+      var c = casesById[id];
+      if (!c) return;
+      selectedCaseId = id;
+      renderCasesTable(Object.values(casesById));
+
+      document.getElementById('panel-ticket-title').textContent = c.case_id + ' • ' + c.order_id;
+      document.getElementById('panel-open-runner').setAttribute('href', buildRunnerHref(c));
+      document.getElementById('panel-customer-msg').textContent = c.case_description;
+
+      var orderTraces = tracesList.filter(function (t) { return t.order_id === c.order_id; });
+      var latest = orderTraces[0];
+      if (latest) {
+        document.getElementById('panel-agent-msg').textContent = latest.summary + ' (' + latest.recommended_action + ')';
+        var m = latest.metrics || {};
+        document.getElementById('panel-pipeline-latency').textContent = (m.latency_ms || 0) + ' ms';
+      } else {
+        var dbMeta = c.order_found
+          ? ('Order total $' + c.total_amount + ' • Tier: ' + c.customer_tier + ' • Payment: ' + c.payment_status + ' • Shipment: ' + c.shipment_status)
+          : 'Custom order ID (not in mock_db.json)';
+        document.getElementById('panel-agent-msg').textContent = dbMeta;
+        document.getElementById('panel-pipeline-latency').textContent = 'Ready';
+      }
+
+      var histEl = document.getElementById('panel-run-history');
+      if (!orderTraces.length) {
+        histEl.innerHTML = '<div class="px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface-variant">No saved runs yet for ' + TeamFlowAPI.escapeHtml(c.order_id) + '. Click Open Runner to execute.</div>';
+      } else {
+        histEl.innerHTML = orderTraces.slice(0, 4).map(function (t) {
+          var m = t.metrics || {};
+          var st = TeamFlowAPI.formatActionStyle(t.recommended_action);
+          return '<div class="flex items-center justify-between px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest">' +
+            '<div class="flex items-center gap-2">' +
+              '<span class="font-label text-label-md text-light-on-surface capitalize">' + TeamFlowAPI.escapeHtml(t.workflow_type) + '</span>' +
+              '<span class="px-2 py-0.5 rounded-full ' + st.badgeClass + ' font-label text-label-sm">' + TeamFlowAPI.escapeHtml(st.shortLabel) + '</span>' +
+            '</div>' +
+            '<span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">' + Math.round(m.latency_ms || 0) + ' ms • ' + (m.tool_calls_count || 0) + ' tools</span>' +
+          '</div>';
+        }).join('');
+      }
     }
 
     function toggleAccordion(id) {
-      var el = document.getElementById(id);
-      el.classList.toggle('hidden');
+      document.getElementById(id).classList.toggle('hidden');
     }
 
     function openCreateModal() {
+      document.getElementById('create-case-error').classList.add('hidden');
       var modal = document.getElementById('create-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -500,27 +493,72 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       modal.classList.remove('flex');
     }
 
-    function handleCreateTicket(e) {
+    async function handleCreateTicket(e) {
       e.preventDefault();
+      var errEl = document.getElementById('create-case-error');
+      errEl.classList.add('hidden');
+
       var tid = document.getElementById('new-ticket-id').value.trim();
       var oid = document.getElementById('new-order-id').value.trim();
+      var reason = document.getElementById('new-claim-reason').value;
       var issue = document.getElementById('new-issue').value.trim();
-      ticketData[tid] = { order: oid, customer: issue, agent: 'Queued for Order Analyst intake (get_order).' };
 
-      var tbody = document.getElementById('ticket-table-body');
-      var tr = document.createElement('tr');
-      tr.className = 'cursor-pointer hover:bg-light-surface-container-low transition-colors duration-state-change';
-      tr.onclick = function () { selectTicket(tid); };
-      tr.innerHTML =
-        '<td class="px-4 py-3.5 font-mono text-mono-md text-light-primary tabular-nums">' + tid + '</td>' +
-        '<td class="px-4 py-3.5 font-mono text-mono-md text-light-on-surface tabular-nums">' + oid + '</td>' +
-        '<td class="px-4 py-3.5 font-body text-body-md text-light-on-surface">' + issue.slice(0, 32) + '</td>' +
-        '<td class="px-4 py-3.5"><span class="inline-flex items-center px-2.5 py-1 rounded-full bg-info-container text-on-info-container font-label text-label-sm">Queued</span></td>' +
-        '<td class="px-4 py-3.5 text-right"><a href="../ticket-agent-runner/TicketAgentRunner.html" class="font-label text-label-md text-light-primary hover:underline">Run</a></td>';
-      tbody.prepend(tr);
-      selectTicket(tid);
-      closeCreateModal();
+      try {
+        var resp = await TeamFlowAPI.createCase({
+          case_id: tid,
+          order_id: oid,
+          claim_reason: reason,
+          case_description: issue
+        });
+        var created = resp.case;
+        casesById[created.case_id] = created;
+        document.getElementById('kpi-cases-count').textContent = Object.keys(casesById).length;
+        selectTicket(created.case_id);
+        closeCreateModal();
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+      }
     }
+
+    async function loadDashboard() {
+      TeamFlowAPI.renderUserPill('user-session-pill');
+      try {
+        var [casesResp, tracesResp, benchResp] = await Promise.all([
+          TeamFlowAPI.getCases(),
+          TeamFlowAPI.getTraces(null, 50),
+          TeamFlowAPI.getBenchmark()
+        ]);
+
+        var cases = casesResp.cases || [];
+        casesById = {};
+        cases.forEach(function (c) { casesById[c.case_id] = c; });
+        tracesList = tracesResp.traces || [];
+
+        document.getElementById('kpi-cases-count').textContent = cases.length;
+        document.getElementById('kpi-traces-count').textContent = tracesList.length;
+
+        var summary = (benchResp && benchResp.summary) ? benchResp.summary : {};
+        if (summary.hybrid && summary.hybrid.runs > 0) {
+          document.getElementById('kpi-hybrid-score').textContent = summary.hybrid.avg_score + '/100';
+          document.getElementById('kpi-median-latency').textContent = Math.round(summary.hybrid.avg_latency_ms) + ' ms';
+          if (summary.single && summary.single.runs > 0) {
+            document.getElementById('kpi-single-sub').textContent = 'vs. ' + summary.single.avg_score + '/100 Single-Agent';
+          }
+        }
+
+        if (cases.length) {
+          selectTicket(cases[0].case_id);
+        } else {
+          renderCasesTable([]);
+        }
+      } catch (err) {
+        document.getElementById('ticket-table-body').innerHTML =
+          '<tr><td colspan="5" class="px-4 py-6 text-center font-mono text-mono-sm text-light-error">Failed to load backend API (' + TeamFlowAPI.escapeHtml(err.message) + '). Start uvicorn src.api.main:app</td></tr>';
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', loadDashboard);
   </script>
 
 

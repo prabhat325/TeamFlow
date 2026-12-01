@@ -1,10 +1,15 @@
-"""HTTP routes for listing workflows, running 1 agent mode, and comparing all 4 modes."""
+"""HTTP routes for workflows, cases, traces, benchmarks, single run, and 4-way comparison."""
 
-from fastapi import APIRouter, HTTPException
+from typing import Optional
+from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel
 
 from src.api.services.agent_service import (
+    create_case,
     get_available_workflows,
+    get_benchmark_summary,
+    list_cases,
+    list_traces,
     run_all_agent_modes,
     run_single_agent_mode,
 )
@@ -17,17 +22,60 @@ class RunRequest(BaseModel):
     case_description: str
     claim_reason: str = "general_exception"
     workflow_type: str = "hybrid"
+    simulate: bool = False
 
 
 class CompareRequest(BaseModel):
     order_id: str
     case_description: str
     claim_reason: str = "general_exception"
+    simulate: bool = False
+
+
+class CreateCaseRequest(BaseModel):
+    case_id: str
+    order_id: str
+    case_description: str
+    claim_reason: str = "general_exception"
+    expected_action: Optional[str] = None
 
 
 @router.get("/workflows")
 def list_workflows():
     return {"workflows": get_available_workflows()}
+
+
+@router.get("/cases")
+def get_cases():
+    return {"cases": list_cases()}
+
+
+@router.post("/cases", status_code=201)
+def post_case(body: CreateCaseRequest):
+    try:
+        case = create_case(
+            case_id=body.case_id,
+            order_id=body.order_id,
+            case_description=body.case_description,
+            claim_reason=body.claim_reason,
+            expected_action=body.expected_action,
+        )
+        return {"case": case}
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.get("/traces")
+def get_traces(
+    order_id: Optional[str] = Query(default=None),
+    limit: int = Query(default=30, ge=1, le=200),
+):
+    return {"traces": list_traces(order_id=order_id, limit=limit)}
+
+
+@router.get("/benchmark")
+def get_benchmark():
+    return get_benchmark_summary()
 
 
 @router.post("/run")
@@ -38,6 +86,7 @@ def run_agent(body: RunRequest):
             case_description=body.case_description,
             claim_reason=body.claim_reason,
             workflow_type=body.workflow_type,
+            simulate=body.simulate,
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
@@ -48,11 +97,13 @@ def run_agent(body: RunRequest):
 @router.post("/compare")
 def compare_agents(body: CompareRequest):
     try:
-        results = run_all_agent_modes(
+        return run_all_agent_modes(
             order_id=body.order_id,
             case_description=body.case_description,
             claim_reason=body.claim_reason,
+            simulate=body.simulate,
         )
-        return {"order_id": body.order_id, "results": results}
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"Comparison execution failed: {exc}")

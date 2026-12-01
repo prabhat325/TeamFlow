@@ -29,12 +29,32 @@ def merge_parallel_node(state: OrderExceptionState) -> Dict[str, Any]:
     unresolved = list(dict.fromkeys(state.get("unresolved_conditions", [])))
 
     # Determine action from deterministic signals in tool outputs / unresolved flags
+    raw_tools = state.get("tool_outputs", [])
     unresolved_text = " ".join(unresolved).lower()
     policy_facts = policy_info.get("key_facts", {})
     eligible_refund = policy_facts.get("eligible_for_refund")
     eligible_replacement = policy_facts.get("eligible_for_replacement")
 
-    if "chargeback" in unresolved_text or "dispute" in unresolved_text:
+    # Fallback to raw tool outputs if LLM did not populate key_facts explicitly
+    chargeback_from_tools = False
+    for record in raw_tools:
+        if not isinstance(record, dict):
+            continue
+        out = record.get("output") or {}
+        tname = record.get("tool_name")
+        if tname == "get_payment_record" and out.get("chargeback_open"):
+            chargeback_from_tools = True
+        if tname == "check_eligibility_rules":
+            if eligible_refund is None:
+                eligible_refund = out.get("eligible_for_refund")
+            if eligible_replacement is None:
+                eligible_replacement = out.get("eligible_for_replacement")
+            for blocker in out.get("blocking_conditions") or []:
+                if blocker not in unresolved:
+                    unresolved.append(blocker)
+                    unresolved_text = " ".join(unresolved).lower()
+
+    if chargeback_from_tools or "chargeback" in unresolved_text or "dispute" in unresolved_text:
         action = ResolutionAction.ESCALATE_TO_HUMAN
     elif eligible_replacement is True:
         action = ResolutionAction.APPROVE_REPLACEMENT
@@ -59,7 +79,6 @@ def merge_parallel_node(state: OrderExceptionState) -> Dict[str, Any]:
     total_out = sum(t.get("output_tokens", 0) for t in traces)
     total_tools = sum(t.get("tool_calls_count", 0) for t in traces)
 
-    raw_tools = state.get("tool_outputs", [])
     resolution = Resolution(
         order_id=order_id,
         workflow_type="parallel",

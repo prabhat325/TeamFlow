@@ -212,11 +212,16 @@ teamflow/
 │   └── api/
 │       ├── __init__.py
 │       ├── main.py
-│       └── routes.py
+│       ├── routers/
+│       │   └── workflows.py
+│       └── services/
+│           └── agent_service.py
 │
 ├── frontend/
-│   ├── index.html
-│   ├── styles.css
+│   ├── landing.html
+│   ├── userdashboard.html
+│   ├── ticketandagentrunner.html
+│   ├── comparisonmetrics.html
 │   └── app.js
 │
 ├── tests/
@@ -377,15 +382,15 @@ Add the required API credentials and model configuration.
 
 Start the CLI entry point:
 
-python main.py
+python main.py --order-id ORD-1001 --description "Headphones box arrived crushed." --mode hybrid
 
-For the optional FastAPI backend:
+Start the FastAPI backend + Web UI (served at http://127.0.0.1:8000):
 
 uvicorn src.api.main:app --reload
 
 Run the tests:
 
-pytest
+python -m pytest -v
 
 ---
 

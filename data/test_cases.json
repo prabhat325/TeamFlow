@@ -22,5 +22,21 @@
     "case_description": "My 27-inch monitor is stuck in transit and I already opened a dispute with my credit card company. Please refund me now.",
     "expected_action": "escalate_to_human",
     "must_flag_unresolved": true
+  },
+  {
+    "case_id": "CASE-04",
+    "order_id": "ORD-1004",
+    "claim_reason": "missing_delivery",
+    "case_description": "My 4K Studio Webcam was marked delivered to the mailroom without signature or photo, and I never received it. Requesting a replacement.",
+    "expected_action": "approve_replacement",
+    "must_flag_unresolved": true
+  },
+  {
+    "case_id": "CASE-05",
+    "order_id": "ORD-1005",
+    "claim_reason": "damaged",
+    "case_description": "My Tactile Mechanical Keyboard arrived with water and impact damage. I want a replacement, or a full refund if out of stock.",
+    "expected_action": "approve_full_refund",
+    "must_flag_unresolved": true
   }
 ]
