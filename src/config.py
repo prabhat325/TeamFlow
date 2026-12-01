@@ -26,7 +26,7 @@ def get_llm_api_key(required: bool = True) -> str:
     return api_key
 
 
-MODEL_NAME: str = os.getenv("MODEL_NAME", "gemini-2.5-flash")
+MODEL_NAME: str = os.getenv("MODEL_NAME", "gemini-3.5-flash-lite")
 REQUEST_TIMEOUT: int = int(os.getenv("REQUEST_TIMEOUT", "30"))
 MAX_RETRIES: int = int(os.getenv("MAX_RETRIES", "2"))
 
