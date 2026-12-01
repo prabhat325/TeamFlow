@@ -1,0 +1,582 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TeamFlow — Multi-Agent Ticket Orchestration</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'info': '#0369A1',
+        'on-info': '#FFFFFF',
+        'info-container': '#E0F2FE',
+        'on-info-container': '#0C4A6E',
+        'stage-dark': '#0C0E16',
+        'on-stage-dark': '#E2E1ED',
+        'stage-accent': '#6989FF',
+        'light-primary': '#0037B0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D4ED8',
+        'light-on-primary-container': '#CAD3FF',
+        'light-secondary': '#4D5B94',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#B0BEFE',
+        'light-on-secondary-container': '#3D4C83',
+        'light-tertiary': '#7F2500',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#A73400',
+        'light-on-tertiary-container': '#FFC9B7',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8FF',
+        'light-on-background': '#1A1B23',
+        'light-surface': '#FAF8FF',
+        'light-surface-dim': '#D9D9E5',
+        'light-surface-bright': '#FAF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F2FE',
+        'light-surface-container': '#EDEDF9',
+        'light-surface-container-high': '#E8E7F3',
+        'light-surface-container-highest': '#E2E1ED',
+        'light-on-surface': '#1A1B23',
+        'light-surface-variant': '#E0E1F4',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#747686',
+        'light-outline-variant': '#C4C5D7',
+        'light-inverse-surface': '#2E3039',
+        'light-inverse-on-surface': '#F0F0FB',
+        'light-inverse-primary': '#B7C4FF',
+        'dark-primary': '#B7C4FF',
+        'dark-on-primary': '#002682',
+        'dark-primary-container': '#1D4ED8',
+        'dark-on-primary-container': '#CAD3FF',
+        'dark-secondary': '#B7C4FF',
+        'dark-on-secondary': '#1D2C63',
+        'dark-secondary-container': '#35437B',
+        'dark-on-secondary-container': '#A4B2F1',
+        'dark-tertiary': '#FFB59C',
+        'dark-on-tertiary': '#5C1900',
+        'dark-tertiary-container': '#A73400',
+        'dark-on-tertiary-container': '#FFC9B7',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#11131B',
+        'dark-on-background': '#E2E1ED',
+        'dark-surface': '#11131B',
+        'dark-surface-dim': '#11131B',
+        'dark-surface-bright': '#373942',
+        'dark-surface-container-lowest': '#0C0E16',
+        'dark-surface-container-low': '#1A1B23',
+        'dark-surface-container': '#1E1F27',
+        'dark-surface-container-high': '#282932',
+        'dark-surface-container-highest': '#33343D',
+        'dark-on-surface': '#E2E1ED',
+        'dark-surface-variant': '#434655',
+        'dark-on-surface-variant': '#C4C5D7',
+        'dark-outline': '#8E90A0',
+        'dark-outline-variant': '#434655',
+        'dark-inverse-surface': '#E2E1ED',
+        'dark-inverse-on-surface': '#2E3039',
+        'dark-inverse-primary': '#2151DA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Mulish"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'card-tilt': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'card-tilt': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'card-tilt': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Mulish:wght@600;700;800&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .perspective-stage { perspective: 1200px; }
+    .tilt-card { transform-style: preserve-3d; transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .tilt-card:hover { transform: rotateX(2deg) rotateY(-2deg) translateY(-2px); }
+    @media (prefers-reduced-motion: reduce) {
+      .tilt-card:hover { transform: none; }
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Site Nav -->
+    <header class="sticky top-0 z-30 border-b border-light-outline-variant bg-light-surface-container-lowest">
+      <div class="max-w-[1360px] mx-auto px-6 h-16 flex items-center justify-between gap-6">
+        <a href="../landing-auth/LandingAuth.html" class="flex items-center gap-2.5 text-light-on-surface">
+          <span class="w-9 h-9 rounded bg-light-primary text-light-on-primary inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">hub</span>
+          </span>
+          <span class="font-headline text-title-lg text-light-on-surface">TeamFlow</span>
+        </a>
+
+        <nav aria-label="Primary" class="hidden md:flex items-center gap-6">
+          <a href="../user-dashboard/UserDashboard.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Dashboard</a>
+          <a href="../ticket-agent-runner/TicketAgentRunner.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Agent Runner</a>
+          <a href="../comparison-metrics/ComparisonMetrics.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Compare &amp; Metrics</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Hero + Auth Split -->
+    <main class="flex-1 max-w-[1360px] w-full mx-auto px-6 py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <!-- Left: Overview + Interactive 3D Stage -->
+      <section class="lg:col-span-7 flex flex-col gap-6">
+        <div class="flex flex-col gap-4">
+          <h1 class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance">
+            Order-exception decision support: Single vs. Multi-Agent.
+          </h1>
+
+          <p class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty">
+            TeamFlow evaluates order-exception cases across Single, Sequential, Parallel, and Hybrid workflows—coordinating Order Analyst, Shipping Analyst, Policy Checker, and Resolution Reviewer over deterministic mock tools.
+          </p>
+        </div>
+
+        <!-- Interactive 3D WebGL Topology Viewport -->
+        <div class="rounded-md border border-light-outline-variant bg-stage-dark text-on-stage-dark overflow-hidden">
+          <div class="px-4 py-3 border-b border-dark-outline-variant flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-stage-accent text-title-md" aria-hidden="true">deployed_code</span>
+              <span class="font-label text-label-md text-on-stage-dark">Workflow Execution Graph</span>
+            </div>
+            <div class="inline-flex rounded bg-dark-surface-container p-1 gap-1" role="tablist" aria-label="Topology mode">
+              <button id="mode-single-btn" type="button" role="tab" aria-selected="false" onclick="setHeroTopology(&#39;single&#39;)" class="px-3 py-1 rounded-sm font-label text-label-sm text-dark-on-surface-variant hover:text-on-stage-dark transition-colors duration-state-change">
+                Single Agent
+              </button>
+              <button id="mode-multi-btn" type="button" role="tab" aria-selected="true" onclick="setHeroTopology(&#39;multi&#39;)" class="px-3 py-1 rounded-sm font-label text-label-sm bg-light-primary text-light-on-primary transition-colors duration-state-change">
+                Multi-Agent (Hybrid)
+              </button>
+            </div>
+          </div>
+
+          <div class="relative h-80 w-full">
+            <canvas id="hero-3d-canvas" class="w-full h-full block"></canvas>
+            <div class="absolute bottom-3 left-4 right-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+              <span id="topology-caption" class="px-2.5 py-1 rounded bg-dark-surface-container-low font-mono text-mono-sm text-on-stage-dark border border-dark-outline-variant">
+                Order Intake → Parallel Shipping &amp; Policy → Resolution Reviewer
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Single vs Multi-Agent Comparison Summary -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 perspective-stage">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="tilt-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-5 flex flex-col gap-2">
+            <header class="flex items-center justify-between gap-2">
+              <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Single-Agent</h2>
+              <span class="px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Baseline</span>
+            </header>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+              One generalist agent with all 5 tools. Lower coordination overhead, higher context bloat on multi-check cases.
+            </p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="tilt-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-5 flex flex-col gap-2">
+            <header class="flex items-center justify-between gap-2">
+              <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Multi-Agent Flow</h2>
+              <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">96% Accuracy</span>
+            </header>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+              Order Analyst, Shipping Analyst, Policy Checker, and Resolution Reviewer communicating via typed CaseState.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Right: Auth Card (Login / Signup Toggle) -->
+      <aside class="lg:col-span-5 perspective-stage">
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="tilt-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-6 flex flex-col gap-6">
+          <header class="flex flex-col gap-3">
+            <h2 id="auth-heading" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Sign in to TeamFlow</h2>
+            <p id="auth-subheading" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+              Access your order-exception queue, run 4-way agent evaluations, and inspect traces.
+            </p>
+
+            <!-- Login / Signup Toggle -->
+            <div class="grid grid-cols-2 rounded bg-light-surface-container p-1 gap-1" role="tablist" aria-label="Authentication mode">
+              <button id="tab-login" type="button" role="tab" aria-selected="true" onclick="switchAuthMode(&#39;login&#39;)" class="py-2 rounded-sm bg-light-surface-container-lowest text-light-primary font-label text-label-lg border border-light-outline-variant transition-colors duration-state-change">
+                Log In
+              </button>
+              <button id="tab-signup" type="button" role="tab" aria-selected="false" onclick="switchAuthMode(&#39;signup&#39;)" class="py-2 rounded-sm text-light-on-surface-variant font-label text-label-lg hover:text-light-on-surface transition-colors duration-state-change">
+                Sign Up
+              </button>
+            </div>
+          </header>
+
+          <!-- Google Sign-In / Sign-Up -->
+          <div class="flex flex-col gap-4">
+            <button id="google-auth-btn" type="button" onclick="handleGoogleAuth()" class="w-full inline-flex items-center justify-center gap-3 px-4 py-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-8.97z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+              </svg>
+              <span id="google-auth-label">Sign in with Google</span>
+            </button>
+
+            <div class="relative flex items-center">
+              <div class="flex-grow border-t border-light-outline-variant"></div>
+              <span class="mx-3 shrink-0 font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant">or continue with email</span>
+              <div class="flex-grow border-t border-light-outline-variant"></div>
+            </div>
+          </div>
+
+          <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="flex flex-col gap-4">
+            <div id="signup-name-field" class="hidden flex-col gap-1.5">
+              <label for="full-name" class="font-label text-label-md text-light-on-surface">Workspace Name</label>
+              <input id="full-name" type="text" placeholder="Acme Support Ops" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="email" class="font-label text-label-md text-light-on-surface">Work Email</label>
+              <input id="email" type="email" required value="architect@teamflow.dev" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="password" class="font-label text-label-md text-light-on-surface">Password</label>
+              <div class="relative">
+                <input id="password" type="password" required value="demo-password-2026" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 pr-10 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                <button type="button" onclick="togglePassword()" aria-label="Toggle password visibility" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-light-on-surface-variant hover:text-light-on-surface">
+                  <span id="password-eye" class="material-symbols-outlined text-title-md">visibility</span>
+                </button>
+              </div>
+            </div>
+
+            <button id="auth-submit-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full mt-2 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <span data-design-text-token="label-lg">Sign In to Dashboard</span>
+            </button>
+          </form>
+
+          <div id="auth-feedback" class="hidden rounded bg-success-container text-on-success-container px-3 py-2 font-mono text-mono-sm"></div>
+        </article>
+      </aside>
+    </main>
+
+    <!-- Shared Footer -->
+    <footer class="border-t border-light-outline-variant bg-light-surface-container-lowest mt-auto">
+      <div class="max-w-[1360px] mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+        <span class="font-headline font-semibold text-title-sm text-light-on-surface tracking-tight">TeamFlow — Order-Exception Decision Support</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // Set your Google OAuth 2.0 Client ID from Google Cloud Console to enable live Google Sign-In/Sign-Up.
+    var GOOGLE_CLIENT_ID = '';
+    var currentAuthMode = 'login';
+
+    function switchAuthMode(mode) {
+      currentAuthMode = mode;
+      var isSignup = mode === 'signup';
+      document.getElementById('tab-login').setAttribute('aria-selected', String(!isSignup));
+      document.getElementById('tab-signup').setAttribute('aria-selected', String(isSignup));
+      document.getElementById('tab-login').className = isSignup
+        ? 'py-2 rounded-sm text-light-on-surface-variant font-label text-label-lg hover:text-light-on-surface transition-colors duration-state-change'
+        : 'py-2 rounded-sm bg-light-surface-container-lowest text-light-primary font-label text-label-lg border border-light-outline-variant transition-colors duration-state-change';
+      document.getElementById('tab-signup').className = isSignup
+        ? 'py-2 rounded-sm bg-light-surface-container-lowest text-light-primary font-label text-label-lg border border-light-outline-variant transition-colors duration-state-change'
+        : 'py-2 rounded-sm text-light-on-surface-variant font-label text-label-lg hover:text-light-on-surface transition-colors duration-state-change';
+
+      document.getElementById('signup-name-field').classList.toggle('hidden', !isSignup);
+      document.getElementById('signup-name-field').classList.toggle('flex', isSignup);
+      document.getElementById('auth-heading').textContent = isSignup ? 'Create TeamFlow Workspace' : 'Sign in to TeamFlow';
+      document.getElementById('google-auth-label').textContent = isSignup ? 'Sign up with Google' : 'Sign in with Google';
+      document.querySelector('#auth-submit-btn span').textContent = isSignup ? 'Create Account & Enter' : 'Sign In to Dashboard';
+    }
+
+    function togglePassword() {
+      var input = document.getElementById('password');
+      var eye = document.getElementById('password-eye');
+      if (input.type === 'password') {
+        input.type = 'text';
+        eye.textContent = 'visibility_off';
+      } else {
+        input.type = 'password';
+        eye.textContent = 'visibility';
+      }
+    }
+
+    function completeAuthRedirect(message, user) {
+      if (user) {
+        try {
+          localStorage.setItem('teamflow_user', JSON.stringify(user));
+        } catch (err) {
+          // Ignore storage quota or private-mode errors
+        }
+      }
+      var feedback = document.getElementById('auth-feedback');
+      feedback.textContent = message;
+      feedback.classList.remove('hidden');
+      setTimeout(function () {
+        window.location.href = 'userdashboard.html';
+      }, 650);
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      var isSignup = currentAuthMode === 'signup';
+      var email = document.getElementById('email').value.trim();
+      var name = document.getElementById('full-name').value.trim();
+      completeAuthRedirect(
+        (isSignup ? 'Account created' : 'Signed in') + '. Opening Order-Exception Queue...',
+        { email: email, name: name || email.split('@')[0], provider: 'email' }
+      );
+    }
+
+    function handleGoogleAuth() {
+      var isSignup = currentAuthMode === 'signup';
+      if (GOOGLE_CLIENT_ID && window.google && google.accounts && google.accounts.oauth2) {
+        var tokenClient = google.accounts.oauth2.initTokenClient({
+          client_id: GOOGLE_CLIENT_ID,
+          scope: 'openid email profile',
+          callback: function (tokenResponse) {
+            if (!tokenResponse || !tokenResponse.access_token) return;
+            fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+              headers: { Authorization: 'Bearer ' + tokenResponse.access_token }
+            })
+              .then(function (res) { return res.json(); })
+              .then(function (profile) {
+                completeAuthRedirect(
+                  (isSignup ? 'Signed up' : 'Signed in') + ' with Google (' + (profile.email || 'verified') + '). Opening Order-Exception Queue...',
+                  { email: profile.email, name: profile.name, picture: profile.picture, provider: 'google' }
+                );
+              })
+              .catch(function () {
+                completeAuthRedirect(
+                  (isSignup ? 'Signed up' : 'Signed in') + ' with Google. Opening Order-Exception Queue...',
+                  { provider: 'google' }
+                );
+              });
+          }
+        });
+        tokenClient.requestAccessToken({ prompt: isSignup ? 'select_account' : '' });
+        return;
+      }
+
+      completeAuthRedirect(
+        (isSignup ? 'Account created' : 'Signed in') + ' with Google (demo). Opening Order-Exception Queue...',
+        { email: 'architect@teamflow.dev', name: 'Google User', provider: 'google' }
+      );
+    }
+
+    var currentTopology = 'multi';
+    var heroScene, heroCamera, heroRenderer, topologyGroup, packetMeshes = [];
+    var isDragging = false, prevX = 0, prevY = 0, rotY = 0.25, rotX = 0.18;
+
+    function initHero3D() {
+      var canvas = document.getElementById('hero-3d-canvas');
+      if (!canvas || typeof THREE === 'undefined') return;
+      try {
+        heroScene = new THREE.Scene();
+        heroCamera = new THREE.PerspectiveCamera(45, canvas.clientWidth / (canvas.clientHeight || 320), 0.1, 100);
+        heroCamera.position.set(0, 0.8, 7.2);
+
+        heroRenderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+        heroRenderer.setSize(canvas.clientWidth, canvas.clientHeight || 320);
+        heroRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+        var ambient = new THREE.AmbientLight(0xffffff, 0.7);
+        heroScene.add(ambient);
+        var dirLight = new THREE.DirectionalLight(0x91a7ff, 1.2);
+        dirLight.position.set(5, 8, 6);
+        heroScene.add(dirLight);
+
+        topologyGroup = new THREE.Group();
+        heroScene.add(topologyGroup);
+
+        buildHeroTopology('multi');
+
+        canvas.addEventListener('pointerdown', function (e) {
+          isDragging = true;
+          prevX = e.clientX;
+          prevY = e.clientY;
+        });
+        window.addEventListener('pointerup', function () { isDragging = false; });
+        window.addEventListener('pointermove', function (e) {
+          if (!isDragging) return;
+          rotY += (e.clientX - prevX) * 0.008;
+          rotX += (e.clientY - prevY) * 0.005;
+          prevX = e.clientX;
+          prevY = e.clientY;
+        });
+
+        function animate() {
+          requestAnimationFrame(animate);
+          if (!isDragging) rotY += 0.004;
+          topologyGroup.rotation.y = rotY;
+          topologyGroup.rotation.x = rotX;
+
+          packetMeshes.forEach(function (p) {
+            p.progress = (p.progress + p.speed) % 1;
+            p.mesh.position.lerpVectors(p.from, p.to, p.progress);
+            p.mesh.position.y += Math.sin(p.progress * Math.PI) * 0.35;
+          });
+
+          heroRenderer.render(heroScene, heroCamera);
+        }
+        animate();
+      } catch (err) {}
+    }
+
+    function createNodeMesh(pos, colorHex, radius) {
+      var geo = new THREE.IcosahedronGeometry(radius, 1);
+      var mat = new THREE.MeshStandardMaterial({
+        color: colorHex,
+        emissive: colorHex,
+        emissiveIntensity: 0.25,
+        roughness: 0.25,
+        metalness: 0.4
+      });
+      var mesh = new THREE.Mesh(geo, mat);
+      mesh.position.copy(pos);
+      var wire = new THREE.LineSegments(
+        new THREE.EdgesGeometry(geo),
+        new THREE.LineBasicMaterial({ color: 0xe2e1ed, transparent: true, opacity: 0.35 })
+      );
+      mesh.add(wire);
+      return mesh;
+    }
+
+    function addLink(from, to, colorHex, speed) {
+      var pts = [from, to];
+      var geo = new THREE.BufferGeometry().setFromPoints(pts);
+      var mat = new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity: 0.55 });
+      topologyGroup.add(new THREE.Line(geo, mat));
+
+      var pGeo = new THREE.SphereGeometry(0.09, 12, 12);
+      var pMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      var pMesh = new THREE.Mesh(pGeo, pMat);
+      topologyGroup.add(pMesh);
+      packetMeshes.push({ mesh: pMesh, from: from, to: to, progress: Math.random(), speed: speed });
+    }
+
+    function buildHeroTopology(mode) {
+      if (!topologyGroup) return;
+      while (topologyGroup.children.length > 0) {
+        topologyGroup.remove(topologyGroup.children[0]);
+      }
+      packetMeshes = [];
+
+      var grid = new THREE.GridHelper(10, 14, 0x35437b, 0x1d2c63);
+      grid.position.y = -1.6;
+      topologyGroup.add(grid);
+
+      if (mode === 'single') {
+        var core = createNodeMesh(new THREE.Vector3(0, 0.2, 0), 0xee6735, 0.85);
+        topologyGroup.add(core);
+        var toolA = createNodeMesh(new THREE.Vector3(-2.4, -0.5, 0.8), 0x6989ff, 0.32);
+        var toolB = createNodeMesh(new THREE.Vector3(2.4, -0.5, -0.8), 0x6989ff, 0.32);
+        topologyGroup.add(toolA, toolB);
+        addLink(core.position, toolA.position, 0x91a7ff, 0.012);
+        addLink(core.position, toolB.position, 0x91a7ff, 0.012);
+      } else {
+        var triage = createNodeMesh(new THREE.Vector3(-2.8, 0.3, 0), 0x6989ff, 0.52);
+        var order = createNodeMesh(new THREE.Vector3(0, 1.15, 1.1), 0x436cf5, 0.48);
+        var policy = createNodeMesh(new THREE.Vector3(0, -0.45, -1.1), 0x436cf5, 0.48);
+        var synth = createNodeMesh(new THREE.Vector3(2.8, 0.3, 0), 0x15803d, 0.58);
+        topologyGroup.add(triage, order, policy, synth);
+
+        addLink(triage.position, order.position, 0x6989ff, 0.018);
+        addLink(triage.position, policy.position, 0x6989ff, 0.016);
+        addLink(order.position, synth.position, 0x91a7ff, 0.018);
+        addLink(policy.position, synth.position, 0x91a7ff, 0.016);
+      }
+    }
+
+    function setHeroTopology(mode) {
+      currentTopology = mode;
+      var sBtn = document.getElementById('mode-single-btn');
+      var mBtn = document.getElementById('mode-multi-btn');
+      var caption = document.getElementById('topology-caption');
+      if (mode === 'single') {
+        sBtn.className = 'px-3 py-1 rounded-sm font-label text-label-sm bg-light-primary text-light-on-primary transition-colors duration-state-change';
+        mBtn.className = 'px-3 py-1 rounded-sm font-label text-label-sm text-dark-on-surface-variant hover:text-on-stage-dark transition-colors duration-state-change';
+        caption.textContent = '1 Monolithic Node • Sequential Tool Polling';
+      } else {
+        mBtn.className = 'px-3 py-1 rounded-sm font-label text-label-sm bg-light-primary text-light-on-primary transition-colors duration-state-change';
+        sBtn.className = 'px-3 py-1 rounded-sm font-label text-label-sm text-dark-on-surface-variant hover:text-on-stage-dark transition-colors duration-state-change';
+        caption.textContent = '4 Specialized Nodes • Parallel Order + Policy Lookup';
+      }
+      buildHeroTopology(mode);
+    }
+
+    window.addEventListener('DOMContentLoaded', initHero3D);
+  </script>
+
+
+</body></html>
