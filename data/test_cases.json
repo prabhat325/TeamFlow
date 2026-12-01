@@ -1,0 +1,26 @@
+[
+  {
+    "case_id": "CASE-01",
+    "order_id": "ORD-1001",
+    "claim_reason": "damaged",
+    "case_description": "My wireless headphones box arrived crushed on one corner and the earcup is cracked. I would like a replacement.",
+    "expected_action": "approve_replacement",
+    "must_flag_unresolved": false
+  },
+  {
+    "case_id": "CASE-02",
+    "order_id": "ORD-1002",
+    "claim_reason": "changed_mind",
+    "case_description": "I bought this running jacket back in October and decided I don't like the fit. Can I return it for a refund?",
+    "expected_action": "deny_request",
+    "must_flag_unresolved": false
+  },
+  {
+    "case_id": "CASE-03",
+    "order_id": "ORD-1003",
+    "claim_reason": "delayed",
+    "case_description": "My 27-inch monitor is stuck in transit and I already opened a dispute with my credit card company. Please refund me now.",
+    "expected_action": "escalate_to_human",
+    "must_flag_unresolved": true
+  }
+]

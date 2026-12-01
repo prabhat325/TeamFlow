@@ -1,0 +1,28 @@
+flowchart TD
+    subgraph Single["1. Single-Agent Baseline"]
+        S0((START)) --> SA[single_agent<br/>All 7 Tools] --> SE((END))
+    end
+
+    subgraph Sequential["2. Sequential Multi-Agent"]
+        Q0((START)) --> Q1[order_analyst] --> Q2[shipping_analyst] --> Q3[policy_checker] --> Q4[resolution_reviewer] --> QE((END))
+    end
+
+    subgraph Parallel["3. Parallel Multi-Agent"]
+        P0((START)) --> P1[order_analyst]
+        P0 --> P2[shipping_analyst]
+        P0 --> P3[policy_checker]
+        P1 --> PM[merge_parallel<br/>Deterministic]
+        P2 --> PM
+        P3 --> PM
+        PM --> PE((END))
+    end
+
+    subgraph Hybrid["4. Hybrid Multi-Agent (Advanced)"]
+        H0((START)) --> H1[order_analyst]
+        H0 --> H2[shipping_analyst]
+        H0 --> H3[policy_checker]
+        H1 --> HB{sync_barrier}
+        H2 --> HB
+        H3 --> HB
+        HB --> HR[resolution_reviewer<br/>LLM Synthesis] --> HE((END))
+    end
