@@ -1,7 +1,7 @@
 """HTTP routes for workflows, cases, traces, benchmarks, single run, and 4-way comparison."""
 
 from typing import Optional
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from pydantic import BaseModel
 
 from src.api.services.agent_service import (
@@ -15,6 +15,16 @@ from src.api.services.agent_service import (
 )
 
 router = APIRouter(tags=["workflows"])
+
+
+def require_authenticated_user(request: Request):
+    user = request.session.get("user")
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Sign in required to access this resource.",
+        )
+    return user
 
 
 class RunRequest(BaseModel):
@@ -45,12 +55,12 @@ def list_workflows():
     return {"workflows": get_available_workflows()}
 
 
-@router.get("/cases")
+@router.get("/cases", dependencies=[Depends(require_authenticated_user)])
 def get_cases():
     return {"cases": list_cases()}
 
 
-@router.post("/cases", status_code=201)
+@router.post("/cases", status_code=201, dependencies=[Depends(require_authenticated_user)])
 def post_case(body: CreateCaseRequest):
     try:
         case = create_case(
@@ -65,7 +75,7 @@ def post_case(body: CreateCaseRequest):
         raise HTTPException(status_code=400, detail=str(exc))
 
 
-@router.get("/traces")
+@router.get("/traces", dependencies=[Depends(require_authenticated_user)])
 def get_traces(
     order_id: Optional[str] = Query(default=None),
     limit: int = Query(default=30, ge=1, le=200),
@@ -73,12 +83,12 @@ def get_traces(
     return {"traces": list_traces(order_id=order_id, limit=limit)}
 
 
-@router.get("/benchmark")
+@router.get("/benchmark", dependencies=[Depends(require_authenticated_user)])
 def get_benchmark():
     return get_benchmark_summary()
 
 
-@router.post("/run")
+@router.post("/run", dependencies=[Depends(require_authenticated_user)])
 def run_agent(body: RunRequest):
     try:
         return run_single_agent_mode(
@@ -94,7 +104,7 @@ def run_agent(body: RunRequest):
         raise HTTPException(status_code=502, detail=f"Agent execution failed: {exc}")
 
 
-@router.post("/compare")
+@router.post("/compare", dependencies=[Depends(require_authenticated_user)])
 def compare_agents(body: CompareRequest):
     try:
         return run_all_agent_modes(

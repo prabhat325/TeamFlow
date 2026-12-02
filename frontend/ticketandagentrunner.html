@@ -548,6 +548,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     }
 
     async function initRunnerPage() {
+      var authedUser = await TeamFlowAPI.requireAuth();
+      if (!authedUser) return;
       TeamFlowAPI.renderUserPill('user-session-pill');
       var params = TeamFlowAPI.getQueryParams();
       var qCaseId = params.get('case_id');

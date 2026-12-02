@@ -38,6 +38,10 @@
       data = { detail: text };
     }
     if (!res.ok) {
+      if (res.status === 401 && path.indexOf('/auth/') !== 0) {
+        setStoredUser(null);
+        global.location.href = 'landing.html?auth_error=' + encodeURIComponent('Please sign in to access TeamFlow.');
+      }
       var msg = (data && data.detail) ? data.detail : ('HTTP ' + res.status);
       throw new Error(msg);
     }
@@ -240,6 +244,19 @@
     document.addEventListener('DOMContentLoaded', initTheme);
   }
 
+  async function requireAuth() {
+    try {
+      var status = await apiRequest('/auth/status');
+      if (status && status.authenticated && status.user) {
+        setStoredUser(status.user);
+        return status.user;
+      }
+    } catch (err) {}
+    setStoredUser(null);
+    global.location.href = 'landing.html?auth_error=' + encodeURIComponent('Please sign in to access TeamFlow.');
+    return null;
+  }
+
   global.TeamFlowAPI = {
     baseUrl: API_BASE,
     getHealth: function () { return apiRequest('/health'); },
@@ -287,6 +304,7 @@
     getQueryParams: getQueryParams,
     formatActionStyle: formatActionStyle,
     renderUserPill: renderUserPill,
+    requireAuth: requireAuth,
     initTheme: initTheme
   };
 })(window);

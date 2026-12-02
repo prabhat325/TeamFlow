@@ -11,6 +11,25 @@ from src.schemas import Resolution, ResolutionAction, ToolCallRecord, WorkflowMe
 client = TestClient(app)
 
 
+def test_unauthenticated_requests_rejected():
+    anon = TestClient(app)
+    assert anon.get("/cases").status_code == 401
+    assert anon.post("/cases", json={"case_id": "X", "order_id": "ORD-1001", "case_description": "test"}).status_code == 401
+    assert anon.post("/run", json={"order_id": "ORD-1001", "case_description": "test", "workflow_type": "hybrid", "simulate": True}).status_code == 401
+    assert anon.post("/compare", json={"order_id": "ORD-1001", "case_description": "test", "simulate": True}).status_code == 401
+
+
+@pytest.fixture(autouse=True)
+def _sign_in_test_client():
+    login_res = client.post(
+        "/auth/login",
+        json={"email": "architect@teamflow.dev", "password": "demo-password-2026"},
+    )
+    assert login_res.status_code == 200
+    yield
+    client.post("/auth/logout")
+
+
 def test_health_and_workflows():
     resp = client.get("/health")
     assert resp.status_code == 200

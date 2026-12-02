@@ -554,6 +554,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     }
 
     async function loadDashboard() {
+      var authedUser = await TeamFlowAPI.requireAuth();
+      if (!authedUser) return;
       TeamFlowAPI.renderUserPill('user-session-pill');
       try {
         var [casesResp, tracesResp] = await Promise.all([
