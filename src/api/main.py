@@ -4,13 +4,27 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.sessions import SessionMiddleware
 
+from src.api.routers.auth import router as auth_router
 from src.api.routers.workflows import router as workflows_router
-from src.config import BASE_DIR, MODEL_NAME, get_llm_api_key
+from src.config import (
+    BASE_DIR,
+    MODEL_NAME,
+    SECRET_KEY,
+    get_llm_api_key,
+    is_google_oauth_configured,
+)
 
 FRONTEND_DIR = BASE_DIR / "frontend"
 
 app = FastAPI(title="TeamFlow Agent API", version="1.0.0")
+
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=SECRET_KEY,
+    same_site="lax",
+)
 
 app.add_middleware(
     CORSMiddleware,
@@ -27,6 +41,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(auth_router)
 app.include_router(workflows_router)
 
 
@@ -35,6 +50,7 @@ def health_check():
     return {
         "status": "ok",
         "gemini_configured": bool(get_llm_api_key(required=False)),
+        "google_oauth_configured": is_google_oauth_configured(),
         "model": MODEL_NAME,
     }
 

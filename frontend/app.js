@@ -1,5 +1,5 @@
 /**
- * Shared frontend API client & helpers for TeamFlow.
+ * Shared frontend API client & auth helpers for TeamFlow.
  */
 (function (global) {
   function resolveApiBase() {
@@ -24,6 +24,7 @@
   async function apiRequest(path, options) {
     var opts = Object.assign(
       {
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' }
       },
       options || {}
@@ -93,23 +94,110 @@
     };
   }
 
-  function renderUserPill(elementId) {
-    var el = document.getElementById(elementId);
-    if (!el) return;
+  function setStoredUser(user) {
     try {
-      var raw = localStorage.getItem('teamflow_user');
-      if (!raw) return;
-      var user = JSON.parse(raw);
-      if (user && (user.name || user.email)) {
-        el.textContent = user.name || user.email;
-        el.classList.remove('hidden');
+      if (user) {
+        localStorage.setItem('teamflow_user', JSON.stringify(user));
+      } else {
+        localStorage.removeItem('teamflow_user');
       }
     } catch (e) {}
+  }
+
+  function getStoredUser() {
+    try {
+      var raw = localStorage.getItem('teamflow_user');
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function _drawUserPill(el, user) {
+    if (!el) return;
+    if (!user || (!user.name && !user.email)) {
+      el.innerHTML =
+        '<a href="landing.html" class="inline-flex items-center gap-1.5 text-light-primary hover:underline">' +
+        '<span>Sign In</span>' +
+        '</a>';
+      el.classList.remove('hidden');
+      return;
+    }
+
+    var avatarHtml = user.picture
+      ? '<img src="' + escapeHtml(user.picture) + '" alt="" class="w-5 h-5 rounded-full object-cover border border-light-outline-variant" referrerpolicy="no-referrer">'
+      : '';
+    var label = escapeHtml(user.name || user.email);
+    el.innerHTML =
+      '<span class="inline-flex items-center gap-2">' +
+        avatarHtml +
+        '<span>' + label + '</span>' +
+        '<button type="button" data-teamflow-logout="1" class="ml-1 pl-2 border-l border-light-outline-variant text-light-primary hover:underline font-label text-label-sm">Sign out</button>' +
+      '</span>';
+    el.classList.remove('hidden');
+
+    var logoutBtn = el.querySelector('[data-teamflow-logout="1"]');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', async function () {
+        try {
+          await apiRequest('/auth/logout', { method: 'POST' });
+        } catch (err) {}
+        setStoredUser(null);
+        global.location.href = 'landing.html';
+      });
+    }
+  }
+
+  async function renderUserPill(elementId) {
+    var el = document.getElementById(elementId);
+    if (!el) return null;
+
+    var cached = getStoredUser();
+    if (cached) {
+      _drawUserPill(el, cached);
+    }
+
+    try {
+      var status = await apiRequest('/auth/status');
+      if (status && status.authenticated && status.user) {
+        setStoredUser(status.user);
+        _drawUserPill(el, status.user);
+        return status.user;
+      }
+      setStoredUser(null);
+      _drawUserPill(el, null);
+      return null;
+    } catch (err) {
+      _drawUserPill(el, cached);
+      return cached;
+    }
   }
 
   global.TeamFlowAPI = {
     baseUrl: API_BASE,
     getHealth: function () { return apiRequest('/health'); },
+    getAuthStatus: function () { return apiRequest('/auth/status'); },
+    getCurrentUser: function () { return apiRequest('/auth/me'); },
+    loginWithEmail: function (payload) {
+      return apiRequest('/auth/login', { method: 'POST', body: JSON.stringify(payload) });
+    },
+    signupWithEmail: function (payload) {
+      return apiRequest('/auth/signup', { method: 'POST', body: JSON.stringify(payload) });
+    },
+    logout: async function () {
+      try {
+        await apiRequest('/auth/logout', { method: 'POST' });
+      } finally {
+        setStoredUser(null);
+      }
+    },
+    startGoogleAuth: function (mode) {
+      var url = API_BASE + '/auth/google/login?mode=' + encodeURIComponent(mode || 'login') +
+        '&next=' + encodeURIComponent('/userdashboard.html');
+      global.location.href = url;
+    },
+    setStoredUser: setStoredUser,
+    getStoredUser: getStoredUser,
     getWorkflows: function () { return apiRequest('/workflows'); },
     getCases: function () { return apiRequest('/cases'); },
     createCase: function (payload) {

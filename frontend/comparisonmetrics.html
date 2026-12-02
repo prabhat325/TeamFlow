@@ -189,7 +189,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <a href="comparisonmetrics.html" aria-current="page" class="px-3 py-1.5 rounded bg-light-surface-container text-light-primary font-label text-label-lg">Compare &amp; Metrics</a>
         </nav>
 
-        <span id="compare-api-pill" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm">Checking API...</span>
+        <div class="hidden sm:flex items-center gap-2">
+          <span id="compare-api-pill" class="inline-flex items-center px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm">Checking API...</span>
+          <span id="user-session-pill" class="hidden inline-flex items-center px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm"></span>
+        </div>
       </div>
     </header>
 
@@ -570,6 +573,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     }
 
     async function initComparisonPage() {
+      TeamFlowAPI.renderUserPill('user-session-pill');
       initCharts();
       var params = TeamFlowAPI.getQueryParams();
       var qOrderId = params.get('order_id');

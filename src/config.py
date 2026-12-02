@@ -30,6 +30,19 @@ MODEL_NAME: str = os.getenv("MODEL_NAME", "gemini-3.5-flash-lite")
 REQUEST_TIMEOUT: int = int(os.getenv("REQUEST_TIMEOUT", "45"))
 MAX_RETRIES: int = int(os.getenv("MAX_RETRIES", "2"))
 
+GOOGLE_CLIENT_ID: str = os.getenv("GOOGLE_CLIENT_ID", "").strip()
+GOOGLE_CLIENT_SECRET: str = os.getenv("GOOGLE_CLIENT_SECRET", "").strip()
+GOOGLE_REDIRECT_URI: str = os.getenv("GOOGLE_REDIRECT_URIS", "").split(",")[0].strip()
+SECRET_KEY: str = os.getenv("SECRET_KEY", "teamflow-dev-fallback-secret-key").strip()
+
+
+def is_google_oauth_configured() -> bool:
+    """Return True when both Google OAuth client ID and secret are configured."""
+    return bool(
+        os.getenv("GOOGLE_CLIENT_ID", GOOGLE_CLIENT_ID).strip()
+        and os.getenv("GOOGLE_CLIENT_SECRET", GOOGLE_CLIENT_SECRET).strip()
+    )
+
 TOKEN_PRICING_PER_1M = {
     "gemini-3.5-flash-lite": {"input": 0.10, "output": 0.40},
     "gemini-3.1-flash-lite": {"input": 0.10, "output": 0.40},

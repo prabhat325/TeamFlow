@@ -159,7 +159,6 @@ globalThis.tailwind.config = {
 if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Mulish:wght@600;700;800&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>
@@ -262,7 +261,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </section>
 
-      <!-- Right: Auth Card (Login / Signup Toggle) -->
+      <!-- Right: Google Sign-In Card -->
       <aside class="lg:col-span-5 perspective-stage">
         <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="tilt-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-6 flex flex-col gap-6">
           <header class="flex flex-col gap-3">
@@ -270,21 +269,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <p id="auth-subheading" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
               Access your order-exception queue, run 4-way agent evaluations, and inspect traces.
             </p>
-
-            <!-- Login / Signup Toggle -->
-            <div class="grid grid-cols-2 rounded bg-light-surface-container p-1 gap-1" role="tablist" aria-label="Authentication mode">
-              <button id="tab-login" type="button" role="tab" aria-selected="true" onclick="switchAuthMode(&#39;login&#39;)" class="py-2 rounded-sm bg-light-surface-container-lowest text-light-primary font-label text-label-lg border border-light-outline-variant transition-colors duration-state-change">
-                Log In
-              </button>
-              <button id="tab-signup" type="button" role="tab" aria-selected="false" onclick="switchAuthMode(&#39;signup&#39;)" class="py-2 rounded-sm text-light-on-surface-variant font-label text-label-lg hover:text-light-on-surface transition-colors duration-state-change">
-                Sign Up
-              </button>
-            </div>
           </header>
 
-          <!-- Google Sign-In / Sign-Up -->
+          <!-- Google Sign-In -->
           <div class="flex flex-col gap-4">
-            <button id="google-auth-btn" type="button" onclick="handleGoogleAuth()" class="w-full inline-flex items-center justify-center gap-3 px-4 py-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <button id="google-auth-btn" type="button" onclick="handleGoogleAuth()" class="w-full inline-flex items-center justify-center gap-3 px-4 py-3 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
               <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                 <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-8.97z"/>
                 <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
@@ -293,39 +282,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </svg>
               <span id="google-auth-label">Sign in with Google</span>
             </button>
-
-            <div class="relative flex items-center">
-              <div class="flex-grow border-t border-light-outline-variant"></div>
-              <span class="mx-3 shrink-0 font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant">or continue with email</span>
-              <div class="flex-grow border-t border-light-outline-variant"></div>
-            </div>
           </div>
 
-          <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="flex flex-col gap-4">
-            <div id="signup-name-field" class="hidden flex-col gap-1.5">
-              <label for="full-name" class="font-label text-label-md text-light-on-surface">Workspace Name</label>
-              <input id="full-name" type="text" placeholder="Acme Support Ops" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
-            </div>
-
-            <div class="flex flex-col gap-1.5">
-              <label for="email" class="font-label text-label-md text-light-on-surface">Work Email</label>
-              <input id="email" type="email" required value="architect@teamflow.dev" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
-            </div>
-
-            <div class="flex flex-col gap-1.5">
-              <label for="password" class="font-label text-label-md text-light-on-surface">Password</label>
-              <div class="relative">
-                <input id="password" type="password" required value="demo-password-2026" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 pr-10 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
-                <button type="button" onclick="togglePassword()" aria-label="Toggle password visibility" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-light-on-surface-variant hover:text-light-on-surface">
-                  <span id="password-eye" class="material-symbols-outlined text-title-md">visibility</span>
-                </button>
+          <div id="auth-session-banner" class="hidden rounded border border-light-outline-variant bg-light-surface-container-low px-3.5 py-2.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <img id="auth-session-avatar" src="" alt="" class="hidden w-7 h-7 rounded-full object-cover border border-light-outline-variant" referrerpolicy="no-referrer">
+              <div class="min-w-0">
+                <p id="auth-session-name" class="font-label text-label-md text-light-on-surface truncate"></p>
+                <p id="auth-session-email" class="font-mono text-mono-sm text-light-on-surface-variant truncate"></p>
               </div>
             </div>
-
-            <button id="auth-submit-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full mt-2 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
-              <span data-design-text-token="label-lg">Sign In to Dashboard</span>
-            </button>
-          </form>
+            <div class="flex items-center gap-2 shrink-0">
+              <a href="userdashboard.html" class="px-2.5 py-1 rounded bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-light-primary-container">Dashboard</a>
+              <button type="button" onclick="handleSignOut()" class="px-2.5 py-1 rounded border border-light-outline-variant font-label text-label-sm text-light-on-surface-variant hover:text-light-on-surface">Sign out</button>
+            </div>
+          </div>
 
           <div id="auth-feedback" class="hidden rounded bg-success-container text-on-success-container px-3 py-2 font-mono text-mono-sm"></div>
         </article>
@@ -341,102 +312,31 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
   <script>
-    // Set your Google OAuth 2.0 Client ID from Google Cloud Console to enable live Google Sign-In/Sign-Up.
-    var GOOGLE_CLIENT_ID = '';
-    var currentAuthMode = 'login';
+    var googleOAuthAvailable = true;
 
-    function switchAuthMode(mode) {
-      currentAuthMode = mode;
-      var isSignup = mode === 'signup';
-      document.getElementById('tab-login').setAttribute('aria-selected', String(!isSignup));
-      document.getElementById('tab-signup').setAttribute('aria-selected', String(isSignup));
-      document.getElementById('tab-login').className = isSignup
-        ? 'py-2 rounded-sm text-light-on-surface-variant font-label text-label-lg hover:text-light-on-surface transition-colors duration-state-change'
-        : 'py-2 rounded-sm bg-light-surface-container-lowest text-light-primary font-label text-label-lg border border-light-outline-variant transition-colors duration-state-change';
-      document.getElementById('tab-signup').className = isSignup
-        ? 'py-2 rounded-sm bg-light-surface-container-lowest text-light-primary font-label text-label-lg border border-light-outline-variant transition-colors duration-state-change'
-        : 'py-2 rounded-sm text-light-on-surface-variant font-label text-label-lg hover:text-light-on-surface transition-colors duration-state-change';
-
-      document.getElementById('signup-name-field').classList.toggle('hidden', !isSignup);
-      document.getElementById('signup-name-field').classList.toggle('flex', isSignup);
-      document.getElementById('auth-heading').textContent = isSignup ? 'Create TeamFlow Workspace' : 'Sign in to TeamFlow';
-      document.getElementById('google-auth-label').textContent = isSignup ? 'Sign up with Google' : 'Sign in with Google';
-      document.querySelector('#auth-submit-btn span').textContent = isSignup ? 'Create Account & Enter' : 'Sign In to Dashboard';
-    }
-
-    function togglePassword() {
-      var input = document.getElementById('password');
-      var eye = document.getElementById('password-eye');
-      if (input.type === 'password') {
-        input.type = 'text';
-        eye.textContent = 'visibility_off';
-      } else {
-        input.type = 'password';
-        eye.textContent = 'visibility';
-      }
-    }
-
-    function completeAuthRedirect(message, user) {
-      if (user) {
-        try {
-          localStorage.setItem('teamflow_user', JSON.stringify(user));
-        } catch (err) {
-          // Ignore storage quota or private-mode errors
-        }
-      }
+    function showAuthFeedback(message, isError) {
       var feedback = document.getElementById('auth-feedback');
       feedback.textContent = message;
-      feedback.classList.remove('hidden');
-      setTimeout(function () {
-        window.location.href = 'userdashboard.html';
-      }, 650);
-    }
-
-    function handleAuthSubmit(e) {
-      e.preventDefault();
-      var isSignup = currentAuthMode === 'signup';
-      var email = document.getElementById('email').value.trim();
-      var name = document.getElementById('full-name').value.trim();
-      completeAuthRedirect(
-        (isSignup ? 'Account created' : 'Signed in') + '. Opening Order-Exception Queue...',
-        { email: email, name: name || email.split('@')[0], provider: 'email' }
-      );
+      feedback.className = isError
+        ? 'rounded bg-light-error-container text-light-on-error-container px-3 py-2 font-mono text-mono-sm'
+        : 'rounded bg-success-container text-on-success-container px-3 py-2 font-mono text-mono-sm';
     }
 
     function handleGoogleAuth() {
-      var isSignup = currentAuthMode === 'signup';
-      if (GOOGLE_CLIENT_ID && window.google && google.accounts && google.accounts.oauth2) {
-        var tokenClient = google.accounts.oauth2.initTokenClient({
-          client_id: GOOGLE_CLIENT_ID,
-          scope: 'openid email profile',
-          callback: function (tokenResponse) {
-            if (!tokenResponse || !tokenResponse.access_token) return;
-            fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-              headers: { Authorization: 'Bearer ' + tokenResponse.access_token }
-            })
-              .then(function (res) { return res.json(); })
-              .then(function (profile) {
-                completeAuthRedirect(
-                  (isSignup ? 'Signed up' : 'Signed in') + ' with Google (' + (profile.email || 'verified') + '). Opening Order-Exception Queue...',
-                  { email: profile.email, name: profile.name, picture: profile.picture, provider: 'google' }
-                );
-              })
-              .catch(function () {
-                completeAuthRedirect(
-                  (isSignup ? 'Signed up' : 'Signed in') + ' with Google. Opening Order-Exception Queue...',
-                  { provider: 'google' }
-                );
-              });
-          }
-        });
-        tokenClient.requestAccessToken({ prompt: isSignup ? 'select_account' : '' });
+      if (!googleOAuthAvailable) {
+        showAuthFeedback('Google OAuth is not configured on the backend (.env).', true);
         return;
       }
+      showAuthFeedback('Redirecting to Google sign-in...', false);
+      TeamFlowAPI.startGoogleAuth('login');
+    }
 
-      completeAuthRedirect(
-        (isSignup ? 'Account created' : 'Signed in') + ' with Google (demo). Opening Order-Exception Queue...',
-        { email: 'architect@teamflow.dev', name: 'Google User', provider: 'google' }
-      );
+    async function handleSignOut() {
+      try {
+        await TeamFlowAPI.logout();
+      } catch (err) {}
+      document.getElementById('auth-session-banner').classList.add('hidden');
+      showAuthFeedback('Signed out of TeamFlow.', false);
     }
 
     var currentTopology = 'multi';
@@ -597,9 +497,43 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
     }
 
+    async function initAuthState() {
+      if (!window.TeamFlowAPI) return;
+      var params = TeamFlowAPI.getQueryParams();
+      var authErr = params.get('auth_error');
+      if (authErr) {
+        showAuthFeedback(authErr, true);
+      }
+
+      try {
+        var status = await TeamFlowAPI.getAuthStatus();
+        googleOAuthAvailable = Boolean(status && status.google_oauth_configured);
+        if (!googleOAuthAvailable) {
+          document.getElementById('google-auth-label').textContent = 'Google OAuth Not Configured';
+        }
+        if (status && status.authenticated && status.user) {
+          TeamFlowAPI.setStoredUser(status.user);
+          var banner = document.getElementById('auth-session-banner');
+          var avatar = document.getElementById('auth-session-avatar');
+          document.getElementById('auth-session-name').textContent = 'Signed in as ' + (status.user.name || status.user.email);
+          document.getElementById('auth-session-email').textContent = status.user.email || '';
+          if (status.user.picture) {
+            avatar.src = status.user.picture;
+            avatar.classList.remove('hidden');
+          }
+          banner.classList.remove('hidden');
+        } else {
+          TeamFlowAPI.setStoredUser(null);
+        }
+      } catch (err) {
+        googleOAuthAvailable = false;
+      }
+    }
+
     window.addEventListener('DOMContentLoaded', function () {
       initHero3D();
       checkBackendHealth();
+      initAuthState();
     });
   </script>
   <script src="app.js"></script>
