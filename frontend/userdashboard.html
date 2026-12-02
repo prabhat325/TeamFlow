@@ -359,28 +359,44 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="grid grid-cols-2 gap-4">
             <div class="flex flex-col gap-1.5">
               <label for="new-ticket-id" class="font-label text-label-md text-light-on-surface">Case ID</label>
-              <input id="new-ticket-id" type="text" value="CASE-06" required class="rounded border border-light-outline-variant px-3 py-2 font-mono text-mono-md text-light-on-surface">
+              <input id="new-ticket-id" type="text" placeholder="Enter Case ID" required class="rounded border border-light-outline-variant px-3 py-2 font-mono text-mono-md text-light-on-surface">
             </div>
             <div class="flex flex-col gap-1.5">
               <label for="new-order-id" class="font-label text-label-md text-light-on-surface">Order ID</label>
-              <input id="new-order-id" type="text" value="ORD-1001" required class="rounded border border-light-outline-variant px-3 py-2 font-mono text-mono-md text-light-on-surface">
+              <input id="new-order-id" type="text" placeholder="Enter Order ID" oninput="onNewOrderInput()" required class="rounded border border-light-outline-variant px-3 py-2 font-mono text-mono-md text-light-on-surface">
+            </div>
+          </div>
+
+          <div id="new-order-preview" class="hidden rounded bg-light-surface-container-low border border-light-outline-variant px-3 py-2 font-mono text-mono-sm text-light-on-surface-variant"></div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div class="flex flex-col gap-1.5">
+              <label for="new-claim-reason" class="font-label text-label-md text-light-on-surface">Claim Reason</label>
+              <select id="new-claim-reason" required class="rounded border border-light-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface">
+                <option value="" disabled selected>Select Claim Reason</option>
+                <option value="damaged">damaged</option>
+                <option value="delayed">delayed</option>
+                <option value="missing_delivery">missing_delivery</option>
+                <option value="changed_mind">changed_mind</option>
+                <option value="general_exception">general_exception</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label for="new-expected-action" class="font-label text-label-md text-light-on-surface">Expected Action</label>
+              <select id="new-expected-action" class="rounded border border-light-outline-variant px-3 py-2 font-mono text-mono-sm text-light-on-surface">
+                <option value="">Select Expected Action</option>
+                <option value="approve_replacement">approve_replacement</option>
+                <option value="approve_refund">approve_refund</option>
+                <option value="escalate_to_human">escalate_to_human</option>
+                <option value="deny_request">deny_request</option>
+                <option value="request_more_info">request_more_info</option>
+              </select>
             </div>
           </div>
 
           <div class="flex flex-col gap-1.5">
-            <label for="new-claim-reason" class="font-label text-label-md text-light-on-surface">Claim Reason</label>
-            <select id="new-claim-reason" class="rounded border border-light-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface">
-              <option value="damaged">damaged</option>
-              <option value="delayed">delayed</option>
-              <option value="missing_delivery">missing_delivery</option>
-              <option value="changed_mind">changed_mind</option>
-              <option value="general_exception">general_exception</option>
-            </select>
-          </div>
-
-          <div class="flex flex-col gap-1.5">
-            <label for="new-issue" class="font-label text-label-md text-light-on-surface">Customer Issue</label>
-            <textarea id="new-issue" rows="3" required class="rounded border border-light-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface">Headphones box arrived crushed on one corner; customer requests replacement.</textarea>
+            <label for="new-issue" class="font-label text-label-md text-light-on-surface">Case Description</label>
+            <textarea id="new-issue" rows="3" required placeholder="Enter Case Description" class="rounded border border-light-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface"></textarea>
           </div>
 
           <div id="create-case-error" class="hidden rounded bg-light-error-container text-light-on-error-container px-3 py-2 font-mono text-mono-sm"></div>
@@ -485,8 +501,42 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       document.getElementById(id).classList.toggle('hidden');
     }
 
+    var mockOrderMeta = {
+      'ORD-1001': 'CUST-501 • gold • delivered • $149.99 • SKU-HEADPHONES-01 (electronics)',
+      'ORD-1002': 'CUST-502 • standard • delivered • $85.00 • SKU-JACKET-09 (apparel)',
+      'ORD-1003': 'CUST-503 • silver • shipped • $299.00 • SKU-MONITOR-27 (electronics)',
+      'ORD-1004': 'CUST-504 • gold • delivered • $119.00 • SKU-WEBCAM-HD (electronics)',
+      'ORD-1005': 'CUST-505 • silver • delivered • $179.00 • SKU-KEYBOARD-PRO (electronics)'
+    };
+
+    function onNewOrderInput() {
+      var oid = document.getElementById('new-order-id').value.trim().toUpperCase();
+      var preview = document.getElementById('new-order-preview');
+      if (mockOrderMeta[oid]) {
+        preview.textContent = 'mock_db.json → ' + mockOrderMeta[oid];
+        preview.classList.remove('hidden');
+      } else {
+        preview.classList.add('hidden');
+      }
+    }
+
+    function nextCaseId() {
+      var maxNum = Object.keys(casesById).reduce(function (acc, id) {
+        var m = String(id).match(/^CASE-(\d+)$/i);
+        return m ? Math.max(acc, parseInt(m[1], 10)) : acc;
+      }, 0);
+      var next = maxNum + 1;
+      return 'CASE-' + (next < 10 ? '0' + next : next);
+    }
+
     function openCreateModal() {
       document.getElementById('create-case-error').classList.add('hidden');
+      document.getElementById('new-ticket-id').value = '';
+      document.getElementById('new-order-id').value = '';
+      onNewOrderInput();
+      document.getElementById('new-claim-reason').value = '';
+      document.getElementById('new-expected-action').value = '';
+      document.getElementById('new-issue').value = '';
       var modal = document.getElementById('create-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -506,6 +556,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var tid = document.getElementById('new-ticket-id').value.trim();
       var oid = document.getElementById('new-order-id').value.trim();
       var reason = document.getElementById('new-claim-reason').value;
+      var expectedAction = document.getElementById('new-expected-action').value || null;
       var issue = document.getElementById('new-issue').value.trim();
 
       try {
@@ -513,7 +564,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           case_id: tid,
           order_id: oid,
           claim_reason: reason,
-          case_description: issue
+          case_description: issue,
+          expected_action: expectedAction
         });
         var created = resp.case;
         casesById[created.case_id] = created;
