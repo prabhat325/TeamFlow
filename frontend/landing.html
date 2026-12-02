@@ -219,12 +219,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <span class="material-symbols-outlined text-stage-accent text-title-md" aria-hidden="true">deployed_code</span>
               <span class="font-label text-label-md text-on-stage-dark">Workflow Execution Graph</span>
             </div>
-            <div class="inline-flex rounded bg-dark-surface-container p-1 gap-1" role="tablist" aria-label="Topology mode">
+            <div class="inline-flex flex-wrap rounded bg-dark-surface-container p-1 gap-1" role="tablist" aria-label="Topology mode">
               <button id="mode-single-btn" type="button" role="tab" aria-selected="false" onclick="setHeroTopology(&#39;single&#39;)" class="px-3 py-1 rounded-sm font-label text-label-sm text-dark-on-surface-variant hover:text-on-stage-dark transition-colors duration-state-change">
-                Single Agent
+                Single
               </button>
-              <button id="mode-multi-btn" type="button" role="tab" aria-selected="true" onclick="setHeroTopology(&#39;multi&#39;)" class="px-3 py-1 rounded-sm font-label text-label-sm bg-light-primary text-light-on-primary transition-colors duration-state-change">
-                Multi-Agent (Hybrid)
+              <button id="mode-sequential-btn" type="button" role="tab" aria-selected="false" onclick="setHeroTopology(&#39;sequential&#39;)" class="px-3 py-1 rounded-sm font-label text-label-sm text-dark-on-surface-variant hover:text-on-stage-dark transition-colors duration-state-change">
+                Sequential
+              </button>
+              <button id="mode-parallel-btn" type="button" role="tab" aria-selected="false" onclick="setHeroTopology(&#39;parallel&#39;)" class="px-3 py-1 rounded-sm font-label text-label-sm text-dark-on-surface-variant hover:text-on-stage-dark transition-colors duration-state-change">
+                Parallel
+              </button>
+              <button id="mode-hybrid-btn" type="button" role="tab" aria-selected="true" onclick="setHeroTopology(&#39;hybrid&#39;)" class="px-3 py-1 rounded-sm font-label text-label-sm bg-light-primary text-light-on-primary transition-colors duration-state-change">
+                Hybrid
               </button>
             </div>
           </div>
@@ -341,7 +347,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       showAuthFeedback('Signed out of TeamFlow.', false);
     }
 
-    var currentTopology = 'multi';
+    var currentTopology = 'hybrid';
     var heroScene, heroCamera, heroRenderer, topologyGroup, packetMeshes = [];
     var isDragging = false, prevX = 0, prevY = 0, rotY = 0.25, rotX = 0.18;
 
@@ -366,7 +372,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         topologyGroup = new THREE.Group();
         heroScene.add(topologyGroup);
 
-        buildHeroTopology('multi');
+        buildHeroTopology('hybrid');
 
         canvas.addEventListener('pointerdown', function (e) {
           isDragging = true;
@@ -444,13 +450,32 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       topologyGroup.add(grid);
 
       if (mode === 'single') {
-        var core = createNodeMesh(new THREE.Vector3(0, 0.2, 0), 0xee6735, 0.85);
-        topologyGroup.add(core);
-        var toolA = createNodeMesh(new THREE.Vector3(-2.4, -0.5, 0.8), 0x6989ff, 0.32);
-        var toolB = createNodeMesh(new THREE.Vector3(2.4, -0.5, -0.8), 0x6989ff, 0.32);
-        topologyGroup.add(toolA, toolB);
+        var core = createNodeMesh(new THREE.Vector3(0, 0.25, 0), 0xee6735, 0.85);
+        var toolA = createNodeMesh(new THREE.Vector3(-2.4, -0.5, 0.9), 0x6989ff, 0.32);
+        var toolB = createNodeMesh(new THREE.Vector3(2.4, -0.5, 0.9), 0x6989ff, 0.32);
+        var toolC = createNodeMesh(new THREE.Vector3(0, -0.6, -2.0), 0x6989ff, 0.32);
+        topologyGroup.add(core, toolA, toolB, toolC);
         addLink(core.position, toolA.position, 0x91a7ff, 0.012);
         addLink(core.position, toolB.position, 0x91a7ff, 0.012);
+        addLink(core.position, toolC.position, 0x91a7ff, 0.012);
+      } else if (mode === 'sequential') {
+        var s1 = createNodeMesh(new THREE.Vector3(-3.0, 0.1, 0.4), 0x6989ff, 0.46);
+        var s2 = createNodeMesh(new THREE.Vector3(-1.0, 0.45, -0.3), 0x436cf5, 0.46);
+        var s3 = createNodeMesh(new THREE.Vector3(1.0, -0.2, 0.3), 0x436cf5, 0.46);
+        var s4 = createNodeMesh(new THREE.Vector3(3.0, 0.15, -0.2), 0x15803d, 0.56);
+        topologyGroup.add(s1, s2, s3, s4);
+        addLink(s1.position, s2.position, 0x6989ff, 0.016);
+        addLink(s2.position, s3.position, 0x6989ff, 0.016);
+        addLink(s3.position, s4.position, 0x91a7ff, 0.018);
+      } else if (mode === 'parallel') {
+        var p1 = createNodeMesh(new THREE.Vector3(-2.2, 1.15, 0.8), 0x6989ff, 0.45);
+        var p2 = createNodeMesh(new THREE.Vector3(-2.2, 0.0, -0.9), 0x436cf5, 0.45);
+        var p3 = createNodeMesh(new THREE.Vector3(-2.2, -1.0, 0.4), 0x436cf5, 0.45);
+        var mergeNode = createNodeMesh(new THREE.Vector3(2.2, 0.1, 0), 0x15803d, 0.62);
+        topologyGroup.add(p1, p2, p3, mergeNode);
+        addLink(p1.position, mergeNode.position, 0x6989ff, 0.018);
+        addLink(p2.position, mergeNode.position, 0x6989ff, 0.018);
+        addLink(p3.position, mergeNode.position, 0x6989ff, 0.018);
       } else {
         var orderNode = createNodeMesh(new THREE.Vector3(-2.4, 1.15, 0.9), 0x6989ff, 0.45);
         var shipNode = createNodeMesh(new THREE.Vector3(-2.4, 0.0, -0.9), 0x436cf5, 0.45);
@@ -466,19 +491,27 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
     }
 
+    var topologyCaptions = {
+      single: '1 Generalist Node • 7 Simulated Tools in Single Prompt Loop',
+      sequential: 'Order Analyst → Shipping Analyst → Policy Checker → Resolution Reviewer',
+      parallel: 'Concurrent Specialists (Order, Shipping, Policy) → Deterministic Merge',
+      hybrid: 'Parallel Specialists (Order, Shipping, Policy) → Sync Barrier → Resolution Reviewer'
+    };
+
     function setHeroTopology(mode) {
       currentTopology = mode;
-      var sBtn = document.getElementById('mode-single-btn');
-      var mBtn = document.getElementById('mode-multi-btn');
+      ['single', 'sequential', 'parallel', 'hybrid'].forEach(function (k) {
+        var btn = document.getElementById('mode-' + k + '-btn');
+        if (!btn) return;
+        var active = k === mode;
+        btn.setAttribute('aria-selected', String(active));
+        btn.className = active
+          ? 'px-3 py-1 rounded-sm font-label text-label-sm bg-light-primary text-light-on-primary transition-colors duration-state-change'
+          : 'px-3 py-1 rounded-sm font-label text-label-sm text-dark-on-surface-variant hover:text-on-stage-dark transition-colors duration-state-change';
+      });
       var caption = document.getElementById('topology-caption');
-      if (mode === 'single') {
-        sBtn.className = 'px-3 py-1 rounded-sm font-label text-label-sm bg-light-primary text-light-on-primary transition-colors duration-state-change';
-        mBtn.className = 'px-3 py-1 rounded-sm font-label text-label-sm text-dark-on-surface-variant hover:text-on-stage-dark transition-colors duration-state-change';
-        caption.textContent = '1 Monolithic Node • 7 Simulated Tools';
-      } else {
-        mBtn.className = 'px-3 py-1 rounded-sm font-label text-label-sm bg-light-primary text-light-on-primary transition-colors duration-state-change';
-        sBtn.className = 'px-3 py-1 rounded-sm font-label text-label-sm text-dark-on-surface-variant hover:text-on-stage-dark transition-colors duration-state-change';
-        caption.textContent = 'Parallel Specialists (Order, Shipping, Policy) → Sync Barrier → Resolution Reviewer';
+      if (caption) {
+        caption.textContent = topologyCaptions[mode] || topologyCaptions.hybrid;
       }
       buildHeroTopology(mode);
     }
