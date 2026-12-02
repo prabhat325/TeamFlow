@@ -215,30 +215,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </button>
       </div>
 
-      <!-- KPI Summary Strip -->
-      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 perspective-stage">
-        <article class="tilt-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-1">
-          <span class="font-label text-label-md text-light-on-surface-variant">Exception Cases</span>
-          <span id="kpi-cases-count" class="font-headline text-headline-md text-light-on-surface tabular-nums">--</span>
-          <span class="font-mono text-mono-sm text-light-on-surface-variant">Mock DB + custom queue</span>
-        </article>
-        <article class="tilt-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-1">
-          <span class="font-label text-label-md text-light-on-surface-variant">Hybrid Score</span>
-          <span id="kpi-hybrid-score" class="font-headline text-headline-md text-success tabular-nums">--</span>
-          <span id="kpi-single-sub" class="font-mono text-mono-sm text-light-on-surface-variant">Run compare to measure</span>
-        </article>
-        <article class="tilt-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-1">
-          <span class="font-label text-label-md text-light-on-surface-variant">Avg Hybrid Latency</span>
-          <span id="kpi-median-latency" class="font-headline text-headline-md text-light-on-surface tabular-nums">--</span>
-          <span class="font-mono text-mono-sm text-light-on-surface-variant">Fan-out sync barrier</span>
-        </article>
-        <article class="tilt-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-1">
-          <span class="font-label text-label-md text-light-on-surface-variant">Saved Traces</span>
-          <span id="kpi-traces-count" class="font-headline text-headline-md text-light-primary tabular-nums">0</span>
-          <span class="font-mono text-mono-sm text-light-on-surface-variant">Persisted in outputs/traces</span>
-        </article>
-      </section>
-
       <!-- Two-Column Workspace: Case Table (7 cols) + CaseState History Side Panel (5 cols) -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <!-- Case Table -->
@@ -569,7 +545,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         });
         var created = resp.case;
         casesById[created.case_id] = created;
-        document.getElementById('kpi-cases-count').textContent = Object.keys(casesById).length;
         selectTicket(created.case_id);
         closeCreateModal();
       } catch (err) {
@@ -581,28 +556,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     async function loadDashboard() {
       TeamFlowAPI.renderUserPill('user-session-pill');
       try {
-        var [casesResp, tracesResp, benchResp] = await Promise.all([
+        var [casesResp, tracesResp] = await Promise.all([
           TeamFlowAPI.getCases(),
-          TeamFlowAPI.getTraces(null, 50),
-          TeamFlowAPI.getBenchmark()
+          TeamFlowAPI.getTraces(null, 50)
         ]);
 
         var cases = casesResp.cases || [];
         casesById = {};
         cases.forEach(function (c) { casesById[c.case_id] = c; });
         tracesList = tracesResp.traces || [];
-
-        document.getElementById('kpi-cases-count').textContent = cases.length;
-        document.getElementById('kpi-traces-count').textContent = tracesList.length;
-
-        var summary = (benchResp && benchResp.summary) ? benchResp.summary : {};
-        if (summary.hybrid && summary.hybrid.runs > 0) {
-          document.getElementById('kpi-hybrid-score').textContent = summary.hybrid.avg_score + '/100';
-          document.getElementById('kpi-median-latency').textContent = Math.round(summary.hybrid.avg_latency_ms) + ' ms';
-          if (summary.single && summary.single.runs > 0) {
-            document.getElementById('kpi-single-sub').textContent = 'vs. ' + summary.single.avg_score + '/100 Single-Agent';
-          }
-        }
 
         if (cases.length) {
           selectTicket(cases[0].case_id);
