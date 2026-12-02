@@ -189,10 +189,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <a href="comparisonmetrics.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Compare &amp; Metrics</a>
         </nav>
 
-        <span id="backend-status-pill" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm">
-          <span id="backend-status-dot" class="w-2 h-2 rounded-full bg-warning"></span>
-          <span id="backend-status-text">Checking API...</span>
-        </span>
+        <div class="flex items-center gap-2">
+          <button id="theme-toggle-btn" type="button" aria-label="Toggle dark mode" title="Toggle dark/light theme" class="w-9 h-9 rounded-full border border-light-outline-variant bg-light-surface-container text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-high inline-flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dark_mode</span>
+          </button>
+          <span id="user-session-pill" class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-md border border-light-outline-variant"></span>
+        </div>
       </div>
     </header>
 
@@ -481,22 +483,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       buildHeroTopology(mode);
     }
 
-    async function checkBackendHealth() {
-      var dot = document.getElementById('backend-status-dot');
-      var text = document.getElementById('backend-status-text');
-      if (!window.TeamFlowAPI || !dot || !text) return;
-      try {
-        var health = await TeamFlowAPI.getHealth();
-        dot.className = 'w-2 h-2 rounded-full ' + (health.gemini_configured ? 'bg-success' : 'bg-info');
-        text.textContent = health.gemini_configured
-          ? ('API Online • ' + health.model)
-          : 'API Online • Offline Tools Ready';
-      } catch (err) {
-        dot.className = 'w-2 h-2 rounded-full bg-light-error';
-        text.textContent = 'API Offline';
-      }
-    }
-
     async function initAuthState() {
       if (!window.TeamFlowAPI) return;
       var params = TeamFlowAPI.getQueryParams();
@@ -532,7 +518,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     window.addEventListener('DOMContentLoaded', function () {
       initHero3D();
-      checkBackendHealth();
+      if (window.TeamFlowAPI) {
+        TeamFlowAPI.renderUserPill('user-session-pill');
+      }
       initAuthState();
     });
   </script>

@@ -189,7 +189,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <a href="comparisonmetrics.html" class="px-3 py-1.5 rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low font-label text-label-lg transition-colors duration-state-change">Compare &amp; Metrics</a>
         </nav>
 
-        <span id="user-session-pill" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm"></span>
+        <div class="flex items-center gap-2">
+          <button id="theme-toggle-btn" type="button" aria-label="Toggle dark mode" title="Toggle dark/light theme" class="w-9 h-9 rounded-full border border-light-outline-variant bg-light-surface-container text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-high inline-flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dark_mode</span>
+          </button>
+          <span id="user-session-pill" class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-md border border-light-outline-variant"></span>
+        </div>
       </div>
     </header>
 

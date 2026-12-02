@@ -173,6 +173,73 @@
     }
   }
 
+  function _injectDarkThemeStyles() {
+    if (typeof document === 'undefined' || document.getElementById('teamflow-dark-theme')) return;
+    var style = document.createElement('style');
+    style.id = 'teamflow-dark-theme';
+    style.textContent = [
+      'html.dark body, html.dark .bg-light-surface, html.dark .bg-light-background { background-color: #11131B !important; color: #E2E1ED !important; }',
+      'html.dark .bg-light-surface-container-lowest { background-color: #161822 !important; }',
+      'html.dark .bg-light-surface-container-low { background-color: #1A1B23 !important; }',
+      'html.dark .bg-light-surface-container { background-color: #1E1F27 !important; }',
+      'html.dark .bg-light-surface-container-high { background-color: #282932 !important; }',
+      'html.dark .bg-light-surface-container-highest { background-color: #33343D !important; }',
+      'html.dark .text-light-on-surface { color: #E2E1ED !important; }',
+      'html.dark .text-light-on-surface-variant { color: #C4C5D7 !important; }',
+      'html.dark .text-light-primary { color: #B7C4FF !important; }',
+      'html.dark .border-light-outline-variant { border-color: #323544 !important; }',
+      'html.dark .border-light-outline { border-color: #5C5F70 !important; }',
+      'html.dark input, html.dark select, html.dark textarea { background-color: #161822 !important; color: #E2E1ED !important; border-color: #434655 !important; }',
+      'html.dark .hover\\:bg-light-surface-container-low:hover { background-color: #222430 !important; }',
+      'html.dark .hover\\:bg-light-surface-container:hover { background-color: #282932 !important; }',
+      'html.dark .hover\\:bg-light-surface-container-high:hover { background-color: #33343D !important; }',
+      'html.dark .hover\\:text-light-on-surface:hover { color: #FFFFFF !important; }'
+    ].join('\n');
+    document.head.appendChild(style);
+  }
+
+  function _applyTheme(theme) {
+    _injectDarkThemeStyles();
+    var isDark = theme === 'dark';
+    document.documentElement.classList.toggle('dark', isDark);
+    var btn = document.getElementById('theme-toggle-btn');
+    if (btn) {
+      var icon = btn.querySelector('.material-symbols-outlined');
+      if (icon) icon.textContent = isDark ? 'light_mode' : 'dark_mode';
+      btn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+      btn.setAttribute('title', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+    }
+  }
+
+  function initTheme() {
+    var saved = 'light';
+    try {
+      saved = localStorage.getItem('teamflow_theme') || 'light';
+    } catch (e) {}
+    _applyTheme(saved);
+    var btn = document.getElementById('theme-toggle-btn');
+    if (btn && !btn.dataset.themeBound) {
+      btn.dataset.themeBound = '1';
+      btn.addEventListener('click', function () {
+        var next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+        try {
+          localStorage.setItem('teamflow_theme', next);
+        } catch (e) {}
+        _applyTheme(next);
+      });
+    }
+  }
+
+  if (typeof document !== 'undefined') {
+    _injectDarkThemeStyles();
+    try {
+      if (localStorage.getItem('teamflow_theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    } catch (e) {}
+    document.addEventListener('DOMContentLoaded', initTheme);
+  }
+
   global.TeamFlowAPI = {
     baseUrl: API_BASE,
     getHealth: function () { return apiRequest('/health'); },
@@ -219,6 +286,7 @@
     escapeHtml: escapeHtml,
     getQueryParams: getQueryParams,
     formatActionStyle: formatActionStyle,
-    renderUserPill: renderUserPill
+    renderUserPill: renderUserPill,
+    initTheme: initTheme
   };
 })(window);

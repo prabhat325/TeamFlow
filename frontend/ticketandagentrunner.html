@@ -189,9 +189,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <a href="comparisonmetrics.html" class="px-3 py-1.5 rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low font-label text-label-lg transition-colors duration-state-change">Compare &amp; Metrics</a>
         </nav>
 
-        <div class="hidden sm:flex items-center gap-2">
-          <span id="runner-api-pill" class="inline-flex items-center px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm">Checking API...</span>
-          <span id="user-session-pill" class="hidden inline-flex items-center px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm"></span>
+        <div class="flex items-center gap-2">
+          <button id="theme-toggle-btn" type="button" aria-label="Toggle dark mode" title="Toggle dark/light theme" class="w-9 h-9 rounded-full border border-light-outline-variant bg-light-surface-container text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-high inline-flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dark_mode</span>
+          </button>
+          <span id="user-session-pill" class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-md border border-light-outline-variant"></span>
         </div>
       </div>
     </header>
@@ -202,8 +204,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="flex flex-wrap items-center justify-between gap-4">
           <div class="flex flex-wrap items-center gap-2.5">
             <h1 class="font-headline text-headline-md text-light-on-surface">Case &amp; Agent Runner</h1>
-            <span id="ctx-case-badge" class="px-2.5 py-0.5 rounded bg-light-surface-container font-mono text-mono-sm text-light-primary">CASE-01</span>
-            <span id="ctx-order-badge" class="px-2.5 py-0.5 rounded bg-light-surface-container font-mono text-mono-sm text-light-on-surface-variant">ORD-1001</span>
           </div>
 
           <div class="flex flex-wrap items-center gap-3">
@@ -282,10 +282,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </p>
           </div>
 
-          <div id="arch-hybrid" role="button" tabindex="0" onclick="selectArch('hybrid')" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="tilt-card rounded-md bg-light-surface-container-lowest border-2 border-light-primary p-4 flex flex-col gap-2 cursor-pointer">
+          <div id="arch-hybrid" role="button" tabindex="0" onclick="selectArch('hybrid')" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="tilt-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-2 cursor-pointer">
             <header class="flex items-center justify-between gap-2">
-              <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-primary">Hybrid</h3>
-              <span class="arch-pill px-2 py-0.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">Selected</span>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Hybrid</h3>
+              <span class="arch-pill px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm">Sync Barrier</span>
             </header>
             <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
               Parallel fan-out (Order, Shipping, Policy) → sync_barrier → Resolution Reviewer.
@@ -364,7 +364,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   <script src="app.js"></script>
   <script>
-    var selectedArch = 'hybrid';
+    var selectedArch = null;
     var loadedCases = [];
     var archTitles = {
       single: 'Single Generalist Agent (7 Tools)',
@@ -381,13 +381,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     function syncContextBadges() {
       var orderId = document.getElementById('input-order-id').value.trim() || 'ORD-1001';
-      document.getElementById('ctx-order-badge').textContent = orderId;
       document.getElementById('compare-link').setAttribute('href', 'comparisonmetrics.html?order_id=' + encodeURIComponent(orderId));
     }
 
     function applyCaseToForm(c) {
       if (!c) return;
-      document.getElementById('ctx-case-badge').textContent = c.case_id;
       document.getElementById('input-order-id').value = c.order_id;
       document.getElementById('input-claim-reason').value = c.claim_reason || 'general_exception';
       document.getElementById('input-case-description').value = c.case_description || '';
@@ -402,6 +400,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     function selectArch(arch) {
       selectedArch = arch;
+      document.getElementById('runner-error-banner').classList.add('hidden');
       ['single', 'sequential', 'parallel', 'hybrid'].forEach(function (k) {
         var card = document.getElementById('arch-' + k);
         var pill = card.querySelector('.arch-pill');
@@ -447,6 +446,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var status = document.getElementById('stage-status');
       var wrap = document.getElementById('loading-bar-wrap');
       var errBanner = document.getElementById('runner-error-banner');
+
+      if (!selectedArch) {
+        errBanner.textContent = 'Please select a Workflow Execution Mode (Single, Sequential, Parallel, or Hybrid) before running.';
+        errBanner.classList.remove('hidden');
+        return;
+      }
 
       errBanner.classList.add('hidden');
       btn.disabled = true;
@@ -553,8 +558,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           TeamFlowAPI.getHealth(),
           TeamFlowAPI.getCases()
         ]);
-        var pill = document.getElementById('runner-api-pill');
-        pill.textContent = health.gemini_configured ? ('Gemini: ' + health.model) : 'Offline Tool Mode Ready';
         if (!health.gemini_configured) {
           document.getElementById('simulate-toggle').checked = true;
         }
@@ -579,7 +582,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           syncContextBadges();
         }
       } catch (err) {
-        document.getElementById('runner-api-pill').textContent = 'API Offline';
+        document.getElementById('simulate-toggle').checked = true;
       }
     }
 

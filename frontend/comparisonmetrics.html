@@ -189,9 +189,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <a href="comparisonmetrics.html" aria-current="page" class="px-3 py-1.5 rounded bg-light-surface-container text-light-primary font-label text-label-lg">Compare &amp; Metrics</a>
         </nav>
 
-        <div class="hidden sm:flex items-center gap-2">
-          <span id="compare-api-pill" class="inline-flex items-center px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm">Checking API...</span>
-          <span id="user-session-pill" class="hidden inline-flex items-center px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm"></span>
+        <div class="flex items-center gap-2">
+          <button id="theme-toggle-btn" type="button" aria-label="Toggle dark mode" title="Toggle dark/light theme" class="w-9 h-9 rounded-full border border-light-outline-variant bg-light-surface-container text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-high inline-flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dark_mode</span>
+          </button>
+          <span id="user-session-pill" class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-md border border-light-outline-variant"></span>
         </div>
       </div>
     </header>
@@ -200,10 +202,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <!-- Page Header + Run All 4 & Compare -->
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div class="flex flex-col gap-1">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <h1 class="font-headline text-headline-lg text-light-on-surface">Comparison &amp; Metrics</h1>
-            <span id="compare-case-badge" class="px-2.5 py-0.5 rounded bg-light-surface-container font-mono text-mono-sm text-light-primary">CASE-01 • ORD-1001</span>
-          </div>
+          <h1 class="font-headline text-headline-lg text-light-on-surface">Comparison &amp; Metrics</h1>
           <p class="font-body text-body-md text-light-on-surface-variant">
             Side-by-side recommendation accuracy, latency, token spend, tool calls, and estimated cost across all four workflows.
           </p>
@@ -228,7 +227,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       <!-- Side-by-Side Decision Cards -->
       <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 perspective-stage">
-        <article id="card-single" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="tilt-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-5 flex flex-col justify-between gap-3">
+        <article id="card-single" onclick="selectWorkflowCard('single')" role="button" tabindex="0" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="tilt-card cursor-pointer rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-5 flex flex-col justify-between gap-3 transition-colors duration-state-change">
           <header class="flex items-center justify-between gap-2">
             <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Single</h2>
             <span id="score-single" class="px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm tabular-nums">--</span>
@@ -242,7 +241,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </footer>
         </article>
 
-        <article id="card-sequential" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="tilt-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-5 flex flex-col justify-between gap-3">
+        <article id="card-sequential" onclick="selectWorkflowCard('sequential')" role="button" tabindex="0" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="tilt-card cursor-pointer rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-5 flex flex-col justify-between gap-3 transition-colors duration-state-change">
           <header class="flex items-center justify-between gap-2">
             <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Sequential</h2>
             <span id="score-sequential" class="px-2 py-0.5 rounded-full bg-info-container text-on-info-container font-label text-label-sm tabular-nums">--</span>
@@ -256,7 +255,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </footer>
         </article>
 
-        <article id="card-parallel" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="tilt-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-5 flex flex-col justify-between gap-3">
+        <article id="card-parallel" onclick="selectWorkflowCard('parallel')" role="button" tabindex="0" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="tilt-card cursor-pointer rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-5 flex flex-col justify-between gap-3 transition-colors duration-state-change">
           <header class="flex items-center justify-between gap-2">
             <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Parallel</h2>
             <span id="score-parallel" class="px-2 py-0.5 rounded-full bg-info-container text-on-info-container font-label text-label-sm tabular-nums">--</span>
@@ -270,15 +269,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </footer>
         </article>
 
-        <article id="card-hybrid" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="tilt-card rounded-md bg-light-surface-container-lowest border-2 border-light-primary p-5 flex flex-col justify-between gap-3">
+        <article id="card-hybrid" onclick="selectWorkflowCard('hybrid')" role="button" tabindex="0" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="tilt-card cursor-pointer rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-5 flex flex-col justify-between gap-3 transition-colors duration-state-change">
           <header class="flex items-center justify-between gap-2">
-            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-primary">Hybrid</h2>
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Hybrid</h2>
             <span id="score-hybrid" class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm tabular-nums">--</span>
           </header>
-          <p id="summary-hybrid" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface text-balance">
+          <p id="summary-hybrid" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-balance">
             Fan-out specialists → sync_barrier → LLM Resolution Reviewer.
           </p>
-          <footer class="pt-3 border-t border-light-outline-variant flex items-center justify-between font-mono text-mono-sm text-light-primary tabular-nums">
+          <footer class="pt-3 border-t border-light-outline-variant flex items-center justify-between font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
             <span id="lat-hybrid">-- ms</span>
             <span id="cost-hybrid">$0.0000</span>
           </footer>
@@ -414,12 +413,35 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       });
     }
 
+    var selectedWorkflowMode = null;
+
+    function selectWorkflowCard(mode) {
+      selectedWorkflowMode = selectedWorkflowMode === mode ? null : mode;
+      ['single', 'sequential', 'parallel', 'hybrid'].forEach(function (m) {
+        var card = document.getElementById('card-' + m);
+        if (!card) return;
+        var isSelected = m === selectedWorkflowMode;
+        card.className = 'tilt-card cursor-pointer rounded-md bg-light-surface-container-lowest p-5 flex flex-col justify-between gap-3 transition-colors duration-state-change ' +
+          (isSelected ? 'border-2 border-light-primary' : 'border border-light-outline-variant');
+        var heading = card.querySelector('h2');
+        if (heading) {
+          heading.className = 'font-title text-title-md ' + (isSelected ? 'text-light-primary' : 'text-light-on-surface');
+        }
+        var summary = card.querySelector('p');
+        if (summary) {
+          summary.className = 'font-body text-body-sm text-balance ' + (isSelected ? 'text-light-on-surface' : 'text-light-on-surface-variant');
+        }
+        var footer = card.querySelector('footer');
+        if (footer) {
+          footer.className = 'pt-3 border-t border-light-outline-variant flex items-center justify-between font-mono text-mono-sm tabular-nums ' +
+            (isSelected ? 'text-light-primary' : 'text-light-on-surface-variant');
+        }
+      });
+    }
+
     function onSelectCompareCase() {
       var cid = document.getElementById('compare-case-select').value;
       selectedCompareCase = compareCases.find(function (c) { return c.case_id === cid; }) || null;
-      if (selectedCompareCase) {
-        document.getElementById('compare-case-badge').textContent = selectedCompareCase.case_id + ' • ' + selectedCompareCase.order_id;
-      }
     }
 
     function renderComparisonResults(results, scores) {
@@ -584,7 +606,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           TeamFlowAPI.getCases(),
           TeamFlowAPI.getBenchmark()
         ]);
-        document.getElementById('compare-api-pill').textContent = health.gemini_configured ? ('Gemini: ' + health.model) : 'Offline Tool Mode Ready';
         if (!health.gemini_configured) {
           document.getElementById('compare-simulate-toggle').checked = true;
         }
@@ -607,7 +628,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           renderSavedSummary(bench.summary);
         }
       } catch (err) {
-        document.getElementById('compare-api-pill').textContent = 'API Offline';
+        document.getElementById('compare-simulate-toggle').checked = true;
       }
     }
 
