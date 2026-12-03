@@ -1,5 +1,8 @@
 """FastAPI application entrypoint for TeamFlow (API + Frontend static hosting)."""
 
+import os
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
@@ -15,10 +18,18 @@ from src.config import (
     get_llm_api_key,
     is_google_oauth_configured,
 )
+from src.db import get_db
 
 FRONTEND_DIR = BASE_DIR / "frontend"
 
-app = FastAPI(title="TeamFlow Agent API", version="1.0.0")
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    get_db().initialize()
+    yield
+
+
+app = FastAPI(title="TeamFlow Agent API", version="1.0.0", lifespan=lifespan)
 
 app.add_middleware(
     SessionMiddleware,
@@ -26,16 +37,28 @@ app.add_middleware(
     same_site="lax",
 )
 
+_DEFAULT_DEV_ORIGINS = [
+    "http://localhost:8000",
+    "http://127.0.0.1:8000",
+    "http://localhost:5500",
+    "http://127.0.0.1:5500",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://localhost:4173",
+    "http://127.0.0.1:4173",
+]
+_ENV_ORIGINS = [
+    o.strip().rstrip("/")
+    for o in os.getenv("GOOGLE_JAVASCRIPT_ORIGINS", "").split(",")
+    if o.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:8000",
-        "http://127.0.0.1:8000",
-        "http://localhost:5173",
-        "http://localhost:3000",
-        "http://localhost:5500",
-        "http://127.0.0.1:5500",
-    ],
+    allow_origins=list(dict.fromkeys(_DEFAULT_DEV_ORIGINS + _ENV_ORIGINS)),
+    allow_origin_regex=r"^(https?://(localhost|127\.0\.0\.1)(:\d+)?|null)$",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -47,8 +70,12 @@ app.include_router(workflows_router)
 
 @app.get("/health")
 def health_check():
+    db = get_db()
+    db.initialize()
     return {
         "status": "ok",
+        "database": "sqlite",
+        "database_path": str(db.db_path),
         "gemini_configured": bool(get_llm_api_key(required=False)),
         "google_oauth_configured": is_google_oauth_configured(),
         "model": MODEL_NAME,

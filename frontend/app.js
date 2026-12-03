@@ -14,7 +14,8 @@
     }
     var devPorts = ['5500', '5173', '3000', '4173'];
     if (devPorts.indexOf(String(loc.port)) !== -1) {
-      return 'http://127.0.0.1:8000';
+      var host = loc.hostname || '127.0.0.1';
+      return (loc.protocol || 'http:') + '//' + host + ':8000';
     }
     return loc.origin;
   }
@@ -22,12 +23,15 @@
   var API_BASE = resolveApiBase();
 
   async function apiRequest(path, options) {
+    var extraHeaders = (options && options.headers) ? options.headers : {};
     var opts = Object.assign(
       {
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' }
+        credentials: 'include'
       },
-      options || {}
+      options || {},
+      {
+        headers: Object.assign({ 'Content-Type': 'application/json' }, extraHeaders)
+      }
     );
     var res = await fetch(API_BASE + path, opts);
     var text = await res.text();
@@ -38,7 +42,18 @@
       data = { detail: text };
     }
     if (!res.ok) {
-      var msg = (data && data.detail) ? data.detail : ('HTTP ' + res.status);
+      var msg = 'HTTP ' + res.status;
+      if (data && data.detail) {
+        if (typeof data.detail === 'string') {
+          msg = data.detail;
+        } else if (Array.isArray(data.detail)) {
+          msg = data.detail.map(function (d) {
+            return (d && d.msg) ? d.msg : JSON.stringify(d);
+          }).join('; ');
+        } else {
+          msg = JSON.stringify(data.detail);
+        }
+      }
       throw new Error(msg);
     }
     return data;
@@ -94,6 +109,12 @@
     };
   }
 
+  var _googleAuthVerified = null;
+
+  function isGoogleUser(user) {
+    return Boolean(user && user.email && user.provider === 'google');
+  }
+
   function setStoredUser(user) {
     try {
       if (user) {
@@ -135,14 +156,20 @@
         '<button type="button" data-teamflow-logout="1" class="ml-1 pl-2 border-l border-light-outline-variant text-light-primary hover:underline font-label text-label-sm">Sign out</button>' +
       '</span>';
     el.classList.remove('hidden');
+    el.classList.add('inline-flex');
 
     var logoutBtn = el.querySelector('[data-teamflow-logout="1"]');
     if (logoutBtn) {
       logoutBtn.addEventListener('click', async function () {
-        try {
-          await apiRequest('/auth/logout', { method: 'POST' });
-        } catch (err) {}
-        setStoredUser(null);
+        if (global.TeamFlowAPI && typeof global.TeamFlowAPI.logout === 'function') {
+          await global.TeamFlowAPI.logout().catch(function () {});
+        } else {
+          try {
+            await apiRequest('/auth/logout', { method: 'POST' });
+          } catch (err) {}
+          _googleAuthVerified = false;
+          setStoredUser(null);
+        }
         global.location.href = 'landing.html';
       });
     }
@@ -160,42 +187,137 @@
     try {
       var status = await apiRequest('/auth/status');
       if (status && status.authenticated && status.user) {
+        _googleAuthVerified = isGoogleUser(status.user);
         setStoredUser(status.user);
         _drawUserPill(el, status.user);
         return status.user;
       }
+      _googleAuthVerified = false;
       setStoredUser(null);
       _drawUserPill(el, null);
       return null;
     } catch (err) {
+      _googleAuthVerified = false;
       _drawUserPill(el, cached);
       return cached;
     }
   }
 
+  function buildLandingRedirectUrl(message, nextPath) {
+    var msg = message || 'Please sign in with Google to access the Agent Runner.';
+    var url = 'landing.html?auth_error=' + encodeURIComponent(msg);
+    if (nextPath && nextPath.indexOf('/') === 0 && nextPath.indexOf('//') !== 0) {
+      url += '&next=' + encodeURIComponent(nextPath);
+    }
+    return url;
+  }
+
+  async function requireGoogleAuth(options) {
+    var opts = options || {};
+    var redirectOnFail = opts.redirect !== false;
+    var message = opts.message || 'Please sign in with Google to access the Agent Runner.';
+    try {
+      var status = await apiRequest('/auth/status');
+      if (status && status.authenticated && isGoogleUser(status.user)) {
+        _googleAuthVerified = true;
+        setStoredUser(status.user);
+        return status.user;
+      }
+    } catch (err) {}
+
+    _googleAuthVerified = false;
+    setStoredUser(null);
+    if (redirectOnFail && global.location) {
+      var loc = global.location;
+      var currentPath = (loc.pathname || '/ticketandagentrunner.html') + (loc.search || '');
+      if (currentPath.indexOf('/') !== 0) currentPath = '/' + currentPath;
+      global.location.replace(buildLandingRedirectUrl(message, currentPath));
+    }
+    return null;
+  }
+
+  function installRunnerLinkGuard(options) {
+    var opts = options || {};
+    if (!global.document || global.document._teamflowRunnerGuardInstalled) return;
+    global.document._teamflowRunnerGuardInstalled = true;
+
+    global.document.addEventListener('click', async function (e) {
+      var target = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!target) return;
+      var href = target.getAttribute('href') || '';
+      var isRunner = href.indexOf('ticketandagentrunner.html') !== -1;
+      var isCompare = href.indexOf('comparisonmetrics.html') !== -1;
+      if (!isRunner && !isCompare) return;
+      if (_googleAuthVerified === true) return;
+
+      e.preventDefault();
+      if (e.stopPropagation) e.stopPropagation();
+
+      var user = await requireGoogleAuth({ redirect: false });
+      if (user) {
+        global.location.href = href;
+        return;
+      }
+
+      var featureName = isCompare ? 'Compare & Metrics' : 'Agent Runner';
+      var normalizedNext = href.indexOf('/') === 0 ? href : ('/' + href);
+      if (typeof opts.onBlocked === 'function') {
+        opts.onBlocked(normalizedNext, featureName);
+      } else {
+        global.location.href = buildLandingRedirectUrl(
+          'Please sign in with Google to access ' + featureName + '.',
+          normalizedNext
+        );
+      }
+    }, true);
+  }
+
   global.TeamFlowAPI = {
     baseUrl: API_BASE,
     getHealth: function () { return apiRequest('/health'); },
-    getAuthStatus: function () { return apiRequest('/auth/status'); },
-    getCurrentUser: function () { return apiRequest('/auth/me'); },
-    loginWithEmail: function (payload) {
-      return apiRequest('/auth/login', { method: 'POST', body: JSON.stringify(payload) });
+    getAuthStatus: async function () {
+      var status = await apiRequest('/auth/status');
+      _googleAuthVerified = Boolean(status && status.authenticated && isGoogleUser(status.user));
+      return status;
     },
-    signupWithEmail: function (payload) {
-      return apiRequest('/auth/signup', { method: 'POST', body: JSON.stringify(payload) });
+    getCurrentUser: async function () {
+      var res = await apiRequest('/auth/me');
+      _googleAuthVerified = Boolean(res && res.authenticated && isGoogleUser(res.user));
+      return res;
+    },
+    loginWithEmail: async function (payload) {
+      var res = await apiRequest('/auth/login', { method: 'POST', body: JSON.stringify(payload) });
+      _googleAuthVerified = Boolean(res && res.authenticated && isGoogleUser(res.user));
+      return res;
+    },
+    signupWithEmail: async function (payload) {
+      var res = await apiRequest('/auth/signup', { method: 'POST', body: JSON.stringify(payload) });
+      _googleAuthVerified = Boolean(res && res.authenticated && isGoogleUser(res.user));
+      return res;
     },
     logout: async function () {
       try {
         await apiRequest('/auth/logout', { method: 'POST' });
       } finally {
+        _googleAuthVerified = false;
         setStoredUser(null);
       }
     },
-    startGoogleAuth: function (mode) {
+    startGoogleAuth: function (mode, nextPath) {
+      var targetNext = nextPath;
+      if (!targetNext) {
+        var qNext = getQueryParams().get('next');
+        targetNext = (qNext && qNext.indexOf('/') === 0 && qNext.indexOf('//') !== 0)
+          ? qNext
+          : '/userdashboard.html';
+      }
       var url = API_BASE + '/auth/google/login?mode=' + encodeURIComponent(mode || 'login') +
-        '&next=' + encodeURIComponent('/userdashboard.html');
+        '&next=' + encodeURIComponent(targetNext);
       global.location.href = url;
     },
+    isGoogleUser: isGoogleUser,
+    requireGoogleAuth: requireGoogleAuth,
+    installRunnerLinkGuard: installRunnerLinkGuard,
     setStoredUser: setStoredUser,
     getStoredUser: getStoredUser,
     getWorkflows: function () { return apiRequest('/workflows'); },

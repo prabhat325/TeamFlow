@@ -7,8 +7,13 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
 DEFAULT_MOCK_DB_PATH = DATA_DIR / "mock_db.json"
+DEFAULT_TEST_CASES_PATH = DATA_DIR / "test_cases.json"
 
 load_dotenv(BASE_DIR / ".env")
+
+DEFAULT_SQLITE_DB_PATH: Path = Path(
+    os.getenv("SQLITE_DB_PATH", str(DATA_DIR / "teamflow.db"))
+)
 
 
 class ConfigError(ValueError):

@@ -185,11 +185,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         <nav aria-label="Primary" class="hidden md:flex items-center gap-2">
           <a href="userdashboard.html" aria-current="page" class="px-3 py-1.5 rounded bg-light-surface-container text-light-primary font-label text-label-lg">Dashboard</a>
-          <a href="ticketandagentrunner.html" class="px-3 py-1.5 rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low font-label text-label-lg transition-colors duration-state-change">Agent Runner</a>
-          <a href="comparisonmetrics.html" class="px-3 py-1.5 rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low font-label text-label-lg transition-colors duration-state-change">Compare &amp; Metrics</a>
+          <a id="nav-agent-runner" href="ticketandagentrunner.html" aria-disabled="true" title="Sign in with Google to access Agent Runner" class="inline-flex items-center gap-1 px-3 py-1.5 rounded text-light-outline cursor-not-allowed font-label text-label-lg transition-colors duration-state-change">
+            <span id="nav-agent-runner-lock" class="material-symbols-outlined text-label-md" aria-hidden="true">lock</span>
+            <span>Agent Runner</span>
+          </a>
+          <a id="nav-compare-metrics" href="comparisonmetrics.html" aria-disabled="true" title="Sign in with Google to access Compare &amp; Metrics" class="inline-flex items-center gap-1 px-3 py-1.5 rounded text-light-outline cursor-not-allowed font-label text-label-lg transition-colors duration-state-change">
+            <span id="nav-compare-metrics-lock" class="material-symbols-outlined text-label-md" aria-hidden="true">lock</span>
+            <span>Compare &amp; Metrics</span>
+          </a>
         </nav>
 
-        <span id="user-session-pill" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm"></span>
+        <span id="user-session-pill" class="hidden items-center px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm"></span>
       </div>
     </header>
 
@@ -215,7 +221,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <article class="tilt-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-1">
           <span class="font-label text-label-md text-light-on-surface-variant">Exception Cases</span>
           <span id="kpi-cases-count" class="font-headline text-headline-md text-light-on-surface tabular-nums">--</span>
-          <span class="font-mono text-mono-sm text-light-on-surface-variant">Mock DB + custom queue</span>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant">SQLite DB + custom queue</span>
         </article>
         <article class="tilt-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-1">
           <span class="font-label text-label-md text-light-on-surface-variant">Hybrid Score</span>
@@ -230,7 +236,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <article class="tilt-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-1">
           <span class="font-label text-label-md text-light-on-surface-variant">Saved Traces</span>
           <span id="kpi-traces-count" class="font-headline text-headline-md text-light-primary tabular-nums">0</span>
-          <span class="font-mono text-mono-sm text-light-on-surface-variant">Persisted in outputs/traces</span>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant">Persisted in SQLite DB</span>
         </article>
       </section>
 
@@ -421,15 +427,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         var rowCls = isSelected
           ? 'cursor-pointer bg-light-surface-container-low hover:bg-light-surface-container transition-colors duration-state-change'
           : 'cursor-pointer hover:bg-light-surface-container-low transition-colors duration-state-change';
-        var desc = TeamFlowAPI.escapeHtml(c.case_description || '');
-        var shortDesc = desc.length > 52 ? desc.slice(0, 52) + '...' : desc;
+        var rawDesc = String(c.case_description || '');
+        var shortDesc = TeamFlowAPI.escapeHtml(rawDesc.length > 52 ? rawDesc.slice(0, 52) + '...' : rawDesc);
 
-        return '<tr onclick="selectTicket(\'' + TeamFlowAPI.escapeHtml(c.case_id) + '\')" class="' + rowCls + '">' +
+        return '<tr data-case-id="' + TeamFlowAPI.escapeHtml(c.case_id) + '" class="' + rowCls + '">' +
           '<td class="px-4 py-3.5 font-mono text-mono-md text-light-primary tabular-nums">' + TeamFlowAPI.escapeHtml(c.case_id) + '</td>' +
           '<td class="px-4 py-3.5 font-mono text-mono-md text-light-on-surface tabular-nums">' + TeamFlowAPI.escapeHtml(c.order_id) + '</td>' +
           '<td class="px-4 py-3.5 font-body text-body-md text-light-on-surface">' + shortDesc + '</td>' +
           '<td class="px-4 py-3.5"><span role="status" class="inline-flex items-center px-2.5 py-1 rounded-full ' + style.badgeClass + ' font-label text-label-sm">' + TeamFlowAPI.escapeHtml(style.shortLabel) + '</span></td>' +
-          '<td class="px-4 py-3.5 text-right"><a onclick="event.stopPropagation()" href="' + buildRunnerHref(c) + '" class="font-label text-label-md text-light-primary hover:underline">Run</a></td>' +
+          '<td class="px-4 py-3.5 text-right"><a href="' + buildRunnerHref(c) + '" class="font-label text-label-md text-light-primary hover:underline">Run</a></td>' +
           '</tr>';
       }).join('');
     }
@@ -480,8 +486,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       document.getElementById(id).classList.toggle('hidden');
     }
 
+    function _suggestNextCaseId() {
+      var n = 6;
+      while (casesById['CASE-' + (n < 10 ? '0' + n : String(n))]) {
+        n += 1;
+      }
+      return 'CASE-' + (n < 10 ? '0' + n : String(n));
+    }
+
     function openCreateModal() {
       document.getElementById('create-case-error').classList.add('hidden');
+      document.getElementById('new-ticket-id').value = _suggestNextCaseId();
       var modal = document.getElementById('create-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -521,8 +536,39 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
     }
 
+    function _setDashboardNavUnlocked(linkId, lockId, label, unlocked) {
+      var link = document.getElementById(linkId);
+      var lock = document.getElementById(lockId);
+      if (!link) return;
+      if (unlocked) {
+        link.removeAttribute('aria-disabled');
+        link.removeAttribute('title');
+        link.className = 'inline-flex items-center gap-1 px-3 py-1.5 rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low font-label text-label-lg transition-colors duration-state-change';
+        if (lock) lock.classList.add('hidden');
+      } else {
+        link.setAttribute('aria-disabled', 'true');
+        link.setAttribute('title', 'Sign in with Google to access ' + label);
+        link.className = 'inline-flex items-center gap-1 px-3 py-1.5 rounded text-light-outline cursor-not-allowed font-label text-label-lg transition-colors duration-state-change';
+        if (lock) lock.classList.remove('hidden');
+      }
+    }
+
     async function loadDashboard() {
-      TeamFlowAPI.renderUserPill('user-session-pill');
+      TeamFlowAPI.installRunnerLinkGuard();
+      var tbody = document.getElementById('ticket-table-body');
+      if (tbody && !tbody._caseClickBound) {
+        tbody._caseClickBound = true;
+        tbody.addEventListener('click', function (e) {
+          if (e.target && e.target.closest && e.target.closest('a, button')) return;
+          var row = e.target && e.target.closest ? e.target.closest('tr[data-case-id]') : null;
+          if (row) selectTicket(row.getAttribute('data-case-id'));
+        });
+      }
+      TeamFlowAPI.renderUserPill('user-session-pill').then(function (user) {
+        var unlocked = TeamFlowAPI.isGoogleUser(user);
+        _setDashboardNavUnlocked('nav-agent-runner', 'nav-agent-runner-lock', 'Agent Runner', unlocked);
+        _setDashboardNavUnlocked('nav-compare-metrics', 'nav-compare-metrics-lock', 'Compare & Metrics', unlocked);
+      });
       try {
         var [casesResp, tracesResp, benchResp] = await Promise.all([
           TeamFlowAPI.getCases(),

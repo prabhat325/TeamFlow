@@ -19,6 +19,9 @@ htmlcov/
 .vscode/
 .idea/
 
-# Runtime outputs
+# Runtime outputs & SQLite databases
 outputs/traces/*.json
 !outputs/traces/.gitkeep
+data/*.db
+data/*.db-wal
+data/*.db-shm

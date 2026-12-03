@@ -185,14 +185,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         <nav aria-label="Primary" class="hidden md:flex items-center gap-6">
           <a href="userdashboard.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Dashboard</a>
-          <a href="ticketandagentrunner.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Agent Runner</a>
-          <a href="comparisonmetrics.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Compare &amp; Metrics</a>
+          <a id="nav-agent-runner" href="ticketandagentrunner.html" class="hidden items-center gap-1 font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">
+            <span>Agent Runner</span>
+          </a>
+          <a id="nav-compare-metrics" href="comparisonmetrics.html" class="hidden items-center gap-1 font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">
+            <span>Compare &amp; Metrics</span>
+          </a>
         </nav>
-
-        <span id="backend-status-pill" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm">
-          <span id="backend-status-dot" class="w-2 h-2 rounded-full bg-warning"></span>
-          <span id="backend-status-text">Checking API...</span>
-        </span>
       </div>
     </header>
 
@@ -311,8 +310,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </footer>
   </div>
 
+  <script src="app.js"></script>
   <script>
     var googleOAuthAvailable = true;
+    var pendingRunnerNext = null;
 
     function showAuthFeedback(message, isError) {
       var feedback = document.getElementById('auth-feedback');
@@ -322,19 +323,37 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         : 'rounded bg-success-container text-on-success-container px-3 py-2 font-mono text-mono-sm';
     }
 
+    function _setNavLinkVisible(linkId, visible) {
+      var link = document.getElementById(linkId);
+      if (!link) return;
+      if (visible) {
+        link.classList.remove('hidden');
+        link.classList.add('inline-flex');
+      } else {
+        link.classList.add('hidden');
+        link.classList.remove('inline-flex');
+      }
+    }
+
+    function setProtectedNavUnlocked(unlocked) {
+      _setNavLinkVisible('nav-agent-runner', unlocked);
+      _setNavLinkVisible('nav-compare-metrics', unlocked);
+    }
+
     function handleGoogleAuth() {
       if (!googleOAuthAvailable) {
         showAuthFeedback('Google OAuth is not configured on the backend (.env).', true);
         return;
       }
       showAuthFeedback('Redirecting to Google sign-in...', false);
-      TeamFlowAPI.startGoogleAuth('login');
+      TeamFlowAPI.startGoogleAuth('login', pendingRunnerNext || undefined);
     }
 
     async function handleSignOut() {
       try {
         await TeamFlowAPI.logout();
       } catch (err) {}
+      setProtectedNavUnlocked(false);
       document.getElementById('auth-session-banner').classList.add('hidden');
       showAuthFeedback('Signed out of TeamFlow.', false);
     }
@@ -481,22 +500,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       buildHeroTopology(mode);
     }
 
-    async function checkBackendHealth() {
-      var dot = document.getElementById('backend-status-dot');
-      var text = document.getElementById('backend-status-text');
-      if (!window.TeamFlowAPI || !dot || !text) return;
-      try {
-        var health = await TeamFlowAPI.getHealth();
-        dot.className = 'w-2 h-2 rounded-full ' + (health.gemini_configured ? 'bg-success' : 'bg-info');
-        text.textContent = health.gemini_configured
-          ? ('API Online • ' + health.model)
-          : 'API Online • Offline Tools Ready';
-      } catch (err) {
-        dot.className = 'w-2 h-2 rounded-full bg-light-error';
-        text.textContent = 'API Offline';
-      }
-    }
-
     async function initAuthState() {
       if (!window.TeamFlowAPI) return;
       var params = TeamFlowAPI.getQueryParams();
@@ -511,12 +514,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         if (!googleOAuthAvailable) {
           document.getElementById('google-auth-label').textContent = 'Google OAuth Not Configured';
         }
+        var isGoogleAuthed = Boolean(status && status.authenticated && TeamFlowAPI.isGoogleUser(status.user));
+        setProtectedNavUnlocked(isGoogleAuthed);
+        if (isGoogleAuthed && authErr) {
+          document.getElementById('auth-feedback').classList.add('hidden');
+        }
         if (status && status.authenticated && status.user) {
           TeamFlowAPI.setStoredUser(status.user);
           var banner = document.getElementById('auth-session-banner');
           var avatar = document.getElementById('auth-session-avatar');
           document.getElementById('auth-session-name').textContent = 'Signed in as ' + (status.user.name || status.user.email);
-          document.getElementById('auth-session-email').textContent = status.user.email || '';
+          document.getElementById('auth-session-email').textContent = isGoogleAuthed
+            ? (status.user.email || '')
+            : ((status.user.email || '') + ' • Google sign-in needed for Runner');
           if (status.user.picture) {
             avatar.src = status.user.picture;
             avatar.classList.remove('hidden');
@@ -527,16 +537,31 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         }
       } catch (err) {
         googleOAuthAvailable = false;
+        setProtectedNavUnlocked(false);
+        if (!authErr) {
+          showAuthFeedback('Backend API unreachable. Start uvicorn src.api.main:app to sign in.', true);
+        }
       }
     }
 
     window.addEventListener('DOMContentLoaded', function () {
       initHero3D();
-      checkBackendHealth();
       initAuthState();
+      if (window.TeamFlowAPI) {
+        TeamFlowAPI.installRunnerLinkGuard({
+          onBlocked: function (nextPath, featureName) {
+            pendingRunnerNext = nextPath;
+            showAuthFeedback('Please sign in with Google before opening ' + (featureName || 'Agent Runner') + '.', true);
+            var btn = document.getElementById('google-auth-btn');
+            if (btn) {
+              btn.focus();
+              btn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+          }
+        });
+      }
     });
   </script>
-  <script src="app.js"></script>
 
 
 </body></html>

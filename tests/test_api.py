@@ -5,10 +5,18 @@ from fastapi.testclient import TestClient
 
 from src.api.main import app
 import src.api.services.agent_service as agent_svc
+from src.db import TeamFlowDB, set_db
 from src.schemas import Resolution, ResolutionAction, ToolCallRecord, WorkflowMetrics
 
 
 client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def _isolated_sqlite_db(tmp_path):
+    set_db(TeamFlowDB(db_path=tmp_path / "test_api.db"))
+    yield
+    set_db(None)
 
 
 def test_health_and_workflows():
@@ -16,6 +24,7 @@ def test_health_and_workflows():
     assert resp.status_code == 200
     body = resp.json()
     assert body["status"] == "ok"
+    assert body["database"] == "sqlite"
     assert "gemini_configured" in body
     assert "model" in body
 
@@ -38,8 +47,7 @@ def test_frontend_pages_served():
         assert res.status_code == 200, f"Failed serving {path}"
 
 
-def test_cases_list_and_create(monkeypatch):
-    monkeypatch.setattr(agent_svc, "_CUSTOM_CASES", [])
+def test_cases_list_and_create():
     res = client.get("/cases")
     assert res.status_code == 200
     cases = res.json()["cases"]
@@ -80,8 +88,7 @@ def test_cases_list_and_create(monkeypatch):
         ("ORD-1005", "damaged", "Keyboard damaged, refund if out of stock.", "approve_full_refund"),
     ],
 )
-def test_run_simulated_mode_all_cases(monkeypatch, tmp_path, order_id, reason, desc, expected):
-    monkeypatch.setattr(agent_svc, "TRACES_DIR", tmp_path)
+def test_run_simulated_mode_all_cases(order_id, reason, desc, expected):
     res = client.post(
         "/run",
         json={
@@ -100,9 +107,7 @@ def test_run_simulated_mode_all_cases(monkeypatch, tmp_path, order_id, reason, d
     assert data["simulated"] is True
 
 
-def test_run_real_workflow_path_with_mock(monkeypatch, tmp_path):
-    monkeypatch.setattr(agent_svc, "TRACES_DIR", tmp_path)
-
+def test_run_real_workflow_path_with_mock(monkeypatch):
     def _fake_run_workflow(order_id, case_description, claim_reason="general_exception", workflow_type="hybrid"):
         return Resolution(
             order_id=order_id,
@@ -149,7 +154,10 @@ def test_run_real_workflow_path_with_mock(monkeypatch, tmp_path):
 
     traces_res = client.get("/traces")
     assert traces_res.status_code == 200
-    assert len(traces_res.json()["traces"]) == 1
+    traces = traces_res.json()["traces"]
+    assert len(traces) == 1
+    assert traces[0]["recommended_action"] == "approve_replacement"
+    assert traces[0]["customer_response_draft"] == ""
 
 
 def test_run_invalid_workflow_returns_400():
@@ -166,7 +174,6 @@ def test_run_invalid_workflow_returns_400():
 
 
 def test_compare_and_benchmark_endpoints(monkeypatch, tmp_path):
-    monkeypatch.setattr(agent_svc, "TRACES_DIR", tmp_path)
     monkeypatch.setattr(agent_svc, "BENCHMARK_RESULTS_PATH", tmp_path / "missing_benchmark.json")
 
     res = client.post(
@@ -194,3 +201,66 @@ def test_compare_and_benchmark_endpoints(monkeypatch, tmp_path):
     bench = bench_res.json()
     assert bench["has_benchmark"] is True
     assert bench["summary"]["hybrid"]["runs"] == 1
+
+
+def test_run_and_compare_reject_blank_inputs():
+    run_res = client.post(
+        "/run",
+        json={
+            "order_id": "   ",
+            "case_description": "Headphones damaged.",
+            "workflow_type": "hybrid",
+            "simulate": True,
+        },
+    )
+    assert run_res.status_code == 400
+
+    cmp_res = client.post(
+        "/compare",
+        json={
+            "order_id": "ORD-1001",
+            "case_description": "   ",
+            "simulate": True,
+        },
+    )
+    assert cmp_res.status_code == 400
+
+
+def test_compare_custom_case_without_expected_action_uses_confidence_score(monkeypatch, tmp_path):
+    monkeypatch.setattr(agent_svc, "BENCHMARK_RESULTS_PATH", tmp_path / "missing_benchmark.json")
+    create_res = client.post(
+        "/cases",
+        json={
+            "case_id": "CASE-CUSTOM-NO-EXP",
+            "order_id": "ORD-9999",
+            "claim_reason": "damaged",
+            "case_description": "Custom order check without ground truth.",
+        },
+    )
+    assert create_res.status_code == 201
+
+    cmp_res = client.post(
+        "/compare",
+        json={
+            "order_id": "ORD-9999",
+            "case_description": "Custom order check without ground truth.",
+            "claim_reason": "damaged",
+            "simulate": True,
+        },
+    )
+    assert cmp_res.status_code == 200
+    scores = cmp_res.json()["scores"]
+    assert scores["hybrid"]["action_match"] is None
+    assert scores["hybrid"]["score"] == 94
+
+
+def test_cors_allows_dev_origins_with_credentials_and_blocks_unknown():
+    for origin in ("http://localhost:5500", "http://localhost:4173", "http://127.0.0.1:5173"):
+        res = client.get("/health", headers={"Origin": origin})
+        assert res.status_code == 200
+        assert res.headers.get("access-control-allow-origin") == origin
+        assert res.headers.get("access-control-allow-credentials") == "true"
+
+    bad = client.get("/health", headers={"Origin": "https://evil.example"})
+    assert bad.status_code == 200
+    assert "access-control-allow-origin" not in bad.headers

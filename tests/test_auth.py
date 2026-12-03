@@ -1,15 +1,20 @@
 """Integration tests for Google OAuth 2.0 and workspace session authentication."""
 
+import pytest
 from authlib.integrations.starlette_client import OAuthError
 from fastapi.responses import RedirectResponse
 from fastapi.testclient import TestClient
 
 import src.api.routers.auth as auth_router
 from src.api.main import app
+from src.db import TeamFlowDB, set_db
 
 
-def _reset_users(monkeypatch):
-    monkeypatch.setattr(auth_router, "_USERS_DB", auth_router._create_default_users())
+@pytest.fixture(autouse=True)
+def _isolated_auth_db(tmp_path):
+    set_db(TeamFlowDB(db_path=tmp_path / "test_auth.db"))
+    yield
+    set_db(None)
 
 
 def test_auth_status_and_me_unauthenticated():
@@ -25,8 +30,7 @@ def test_auth_status_and_me_unauthenticated():
     assert me_res.status_code == 401
 
 
-def test_email_signup_login_and_logout(monkeypatch):
-    _reset_users(monkeypatch)
+def test_email_signup_login_and_logout():
     client = TestClient(app)
 
     # Demo pre-seeded account works out of the box
@@ -80,6 +84,19 @@ def test_google_login_aligns_127_to_localhost(monkeypatch):
     res = client.get("/auth/google/login?mode=signup", follow_redirects=False)
     assert res.status_code == 302
     assert res.headers["location"].startswith("http://localhost:8000/auth/google/login")
+
+
+def test_google_login_aligns_localhost_to_127(monkeypatch):
+    client = TestClient(app, base_url="http://localhost:8000")
+    monkeypatch.setattr(auth_router, "is_google_oauth_configured", lambda: True)
+    monkeypatch.setattr(
+        auth_router,
+        "GOOGLE_REDIRECT_URI",
+        "http://127.0.0.1:8000/auth/google/callback",
+    )
+    res = client.get("/auth/google/login?mode=login&next=%2Fticketandagentrunner.html", follow_redirects=False)
+    assert res.status_code == 302
+    assert res.headers["location"].startswith("http://127.0.0.1:8000/auth/google/login")
 
 
 def test_google_login_and_callback_flow(monkeypatch):

@@ -1,8 +1,5 @@
 """Authentication routes: Google OAuth 2.0 (Authlib) and workspace email sessions."""
 
-import hashlib
-import hmac
-import secrets
 from typing import Any, Dict, Optional
 from urllib.parse import quote, urlencode, urlparse
 
@@ -13,42 +10,9 @@ from pydantic import BaseModel
 
 from src.api.core.oauth import oauth
 from src.config import GOOGLE_REDIRECT_URI, is_google_oauth_configured
+from src.db import get_db, hash_password, verify_password
 
 router = APIRouter(prefix="/auth", tags=["auth"])
-
-
-def _hash_password(password: str, salt: Optional[str] = None) -> str:
-    salt_val = salt or secrets.token_hex(16)
-    digest = hashlib.pbkdf2_hmac(
-        "sha256",
-        password.encode("utf-8"),
-        salt_val.encode("utf-8"),
-        100_000,
-    ).hex()
-    return f"{salt_val}${digest}"
-
-
-def _verify_password(password: str, stored_hash: str) -> bool:
-    if "$" not in stored_hash:
-        return False
-    salt_val, _ = stored_hash.split("$", 1)
-    candidate = _hash_password(password, salt=salt_val)
-    return hmac.compare_digest(candidate, stored_hash)
-
-
-def _create_default_users() -> Dict[str, Dict[str, str]]:
-    return {
-        "architect@teamflow.dev": {
-            "email": "architect@teamflow.dev",
-            "name": "TeamFlow Architect",
-            "password_hash": _hash_password("demo-password-2026"),
-            "provider": "email",
-        }
-    }
-
-
-# Session-scoped user directory with a pre-seeded demo workspace account.
-_USERS_DB: Dict[str, Dict[str, str]] = _create_default_users()
 
 
 class LoginRequest(BaseModel):
@@ -115,10 +79,12 @@ def email_login(body: LoginRequest, request: Request):
     if not body.password:
         raise HTTPException(status_code=400, detail="Password is required.")
 
-    record = _USERS_DB.get(email)
-    if not record or not _verify_password(body.password, record["password_hash"]):
+    db = get_db()
+    record = db.get_user(email)
+    if not record or not record.get("password_hash") or not verify_password(body.password, record["password_hash"]):
         raise HTTPException(status_code=401, detail="Invalid email or password.")
 
+    db.update_last_login(email)
     user = _normalize_user_session(record)
     request.session["user"] = user
     return {"authenticated": True, "user": user}
@@ -126,23 +92,24 @@ def email_login(body: LoginRequest, request: Request):
 
 @router.post("/signup", status_code=201)
 def email_signup(body: SignupRequest, request: Request):
-    """Create a workspace account and start an authenticated session."""
+    """Create a workspace account in SQLite and start an authenticated session."""
     email = body.email.strip().lower()
     if not email or "@" not in email:
         raise HTTPException(status_code=400, detail="Please enter a valid work email.")
     if len(body.password) < 6:
         raise HTTPException(status_code=400, detail="Password must be at least 6 characters.")
-    if email in _USERS_DB:
+
+    db = get_db()
+    if db.get_user(email) is not None:
         raise HTTPException(status_code=400, detail="An account with this email already exists.")
 
     name = (body.name or "").strip() or email.split("@")[0]
-    record = {
-        "email": email,
-        "name": name,
-        "password_hash": _hash_password(body.password),
-        "provider": "email",
-    }
-    _USERS_DB[email] = record
+    record = db.create_user(
+        email=email,
+        name=name,
+        password_hash=hash_password(body.password),
+        provider="email",
+    )
     user = _normalize_user_session(record)
     request.session["user"] = user
     return {"authenticated": True, "user": user}
@@ -173,9 +140,11 @@ async def google_login(
     if GOOGLE_REDIRECT_URI:
         parsed_redirect = urlparse(GOOGLE_REDIRECT_URI)
         req_host = request.url.hostname
+        loopback_hosts = {"127.0.0.1", "localhost"}
         if (
-            req_host == "127.0.0.1"
-            and parsed_redirect.hostname == "localhost"
+            req_host in loopback_hosts
+            and parsed_redirect.hostname in loopback_hosts
+            and req_host != parsed_redirect.hostname
             and request.url.port == parsed_redirect.port
         ):
             params = {}
@@ -223,14 +192,12 @@ async def google_callback(request: Request):
             status_code=302,
         )
 
-    user = _normalize_user_session(
-        {
-            "email": user_info.get("email"),
-            "name": user_info.get("name"),
-            "picture": user_info.get("picture"),
-            "provider": "google",
-        }
+    persisted = get_db().upsert_google_user(
+        email=str(user_info.get("email", "")),
+        name=str(user_info.get("name") or ""),
+        picture=str(user_info.get("picture") or ""),
     )
+    user = _normalize_user_session(persisted)
     request.session["user"] = user
     next_path = _sanitize_next_path(request.session.pop("auth_next", "/userdashboard.html"))
     return RedirectResponse(url=next_path, status_code=302)

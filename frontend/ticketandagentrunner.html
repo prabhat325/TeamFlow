@@ -190,20 +190,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </nav>
 
         <div class="hidden sm:flex items-center gap-2">
-          <span id="runner-api-pill" class="inline-flex items-center px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm">Checking API...</span>
-          <span id="user-session-pill" class="hidden inline-flex items-center px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm"></span>
+          <span id="user-session-pill" class="hidden items-center px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm"></span>
         </div>
       </div>
     </header>
 
-    <main class="flex-1 max-w-[1360px] w-full mx-auto px-6 py-8 flex flex-col gap-6">
+    <div id="runner-auth-gate" class="flex-1 max-w-[1360px] w-full mx-auto px-6 py-16 flex items-center justify-center">
+      <div class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-6 py-5 flex items-center gap-3 font-mono text-mono-sm text-light-on-surface-variant">
+        <span class="w-2.5 h-2.5 rounded-full bg-light-primary animate-pulse"></span>
+        <span>Verifying Google sign-in session...</span>
+      </div>
+    </div>
+
+    <main id="runner-main" class="hidden flex-1 max-w-[1360px] w-full mx-auto px-6 py-8 flex-col gap-6">
       <!-- Top Case + Order Context Bar -->
       <section class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-5 flex flex-col gap-4">
         <div class="flex flex-wrap items-center justify-between gap-4">
           <div class="flex flex-wrap items-center gap-2.5">
             <h1 class="font-headline text-headline-md text-light-on-surface">Case &amp; Agent Runner</h1>
-            <span id="ctx-case-badge" class="px-2.5 py-0.5 rounded bg-light-surface-container font-mono text-mono-sm text-light-primary">CASE-01</span>
-            <span id="ctx-order-badge" class="px-2.5 py-0.5 rounded bg-light-surface-container font-mono text-mono-sm text-light-on-surface-variant">ORD-1001</span>
           </div>
 
           <div class="flex flex-wrap items-center gap-3">
@@ -230,7 +234,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
           <div class="md:col-span-2 flex flex-col gap-1">
             <label for="input-order-id" class="font-label text-label-sm text-light-on-surface-variant">Order ID</label>
-            <input id="input-order-id" type="text" value="ORD-1001" oninput="syncContextBadges()" class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-mono text-mono-md text-light-on-surface">
+            <input id="input-order-id" type="text" value="ORD-1001" oninput="syncCompareLink()" class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-mono text-mono-md text-light-on-surface">
           </div>
           <div class="md:col-span-2 flex flex-col gap-1">
             <label for="input-claim-reason" class="font-label text-label-sm text-light-on-surface-variant">Claim Reason</label>
@@ -252,7 +256,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 perspective-stage">
-          <div id="arch-single" role="button" tabindex="0" onclick="selectArch('single')" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="tilt-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-2 cursor-pointer">
+          <div id="arch-single" role="button" tabindex="0" onclick="selectArch('single')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectArch('single');}" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="tilt-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-2 cursor-pointer">
             <header class="flex items-center justify-between gap-2">
               <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Single</h3>
               <span class="arch-pill px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm">Baseline</span>
@@ -262,7 +266,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </p>
           </div>
 
-          <div id="arch-sequential" role="button" tabindex="0" onclick="selectArch('sequential')" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="tilt-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-2 cursor-pointer">
+          <div id="arch-sequential" role="button" tabindex="0" onclick="selectArch('sequential')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectArch('sequential');}" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="tilt-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-2 cursor-pointer">
             <header class="flex items-center justify-between gap-2">
               <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Sequential</h3>
               <span class="arch-pill px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm">4-Stage Chain</span>
@@ -272,7 +276,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </p>
           </div>
 
-          <div id="arch-parallel" role="button" tabindex="0" onclick="selectArch('parallel')" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="tilt-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-2 cursor-pointer">
+          <div id="arch-parallel" role="button" tabindex="0" onclick="selectArch('parallel')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectArch('parallel');}" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="tilt-card rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-2 cursor-pointer">
             <header class="flex items-center justify-between gap-2">
               <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Parallel</h3>
               <span class="arch-pill px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm">Fan-Out Merge</span>
@@ -282,7 +286,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </p>
           </div>
 
-          <div id="arch-hybrid" role="button" tabindex="0" onclick="selectArch('hybrid')" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="tilt-card rounded-md bg-light-surface-container-lowest border-2 border-light-primary p-4 flex flex-col gap-2 cursor-pointer">
+          <div id="arch-hybrid" role="button" tabindex="0" onclick="selectArch('hybrid')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectArch('hybrid');}" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="tilt-card rounded-md bg-light-surface-container-lowest border-2 border-light-primary p-4 flex flex-col gap-2 cursor-pointer">
             <header class="flex items-center justify-between gap-2">
               <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-primary">Hybrid</h3>
               <span class="arch-pill px-2 py-0.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">Selected</span>
@@ -379,19 +383,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       hybrid: 'Sync Barrier'
     };
 
-    function syncContextBadges() {
+    function syncCompareLink() {
       var orderId = document.getElementById('input-order-id').value.trim() || 'ORD-1001';
-      document.getElementById('ctx-order-badge').textContent = orderId;
       document.getElementById('compare-link').setAttribute('href', 'comparisonmetrics.html?order_id=' + encodeURIComponent(orderId));
     }
 
     function applyCaseToForm(c) {
       if (!c) return;
-      document.getElementById('ctx-case-badge').textContent = c.case_id;
       document.getElementById('input-order-id').value = c.order_id;
       document.getElementById('input-claim-reason').value = c.claim_reason || 'general_exception';
       document.getElementById('input-case-description').value = c.case_description || '';
-      syncContextBadges();
+      syncCompareLink();
     }
 
     function onSelectCasePreset() {
@@ -448,6 +450,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var wrap = document.getElementById('loading-bar-wrap');
       var errBanner = document.getElementById('runner-error-banner');
 
+      var user = await TeamFlowAPI.requireGoogleAuth();
+      if (!user) return;
+
+      var orderId = document.getElementById('input-order-id').value.trim();
+      var caseDesc = document.getElementById('input-case-description').value.trim();
+      if (!orderId || !caseDesc) {
+        errBanner.textContent = 'Order ID and Case Description are required.';
+        errBanner.classList.remove('hidden');
+        return;
+      }
+
       errBanner.classList.add('hidden');
       btn.disabled = true;
       label.textContent = 'Running...';
@@ -456,8 +469,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       packetSpeedMultiplier = 3.2;
 
       var payload = {
-        order_id: document.getElementById('input-order-id').value.trim(),
-        case_description: document.getElementById('input-case-description').value.trim(),
+        order_id: orderId,
+        case_description: caseDesc,
         claim_reason: document.getElementById('input-claim-reason').value.trim() || 'general_exception',
         workflow_type: selectedArch,
         simulate: Boolean(document.getElementById('simulate-toggle').checked)
@@ -543,6 +556,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     }
 
     async function initRunnerPage() {
+      var authedUser = await TeamFlowAPI.requireGoogleAuth({
+        message: 'Please sign in with Google to access the Agent Runner.'
+      });
+      if (!authedUser) return;
+
+      var gate = document.getElementById('runner-auth-gate');
+      var mainEl = document.getElementById('runner-main');
+      if (gate) gate.classList.add('hidden');
+      if (mainEl) {
+        mainEl.classList.remove('hidden');
+        mainEl.classList.add('flex');
+      }
+      initRunner3DCanvas();
+
       TeamFlowAPI.renderUserPill('user-session-pill');
       var params = TeamFlowAPI.getQueryParams();
       var qCaseId = params.get('case_id');
@@ -553,8 +580,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           TeamFlowAPI.getHealth(),
           TeamFlowAPI.getCases()
         ]);
-        var pill = document.getElementById('runner-api-pill');
-        pill.textContent = health.gemini_configured ? ('Gemini: ' + health.model) : 'Offline Tool Mode Ready';
         if (!health.gemini_configured) {
           document.getElementById('simulate-toggle').checked = true;
         }
@@ -567,34 +592,51 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             '</option>';
         }).join('');
 
-        var initial = loadedCases.find(function (c) {
-          return (qCaseId && c.case_id === qCaseId) || (qOrderId && c.order_id === qOrderId);
-        }) || loadedCases[0];
+        var initial = (qCaseId && loadedCases.find(function (c) { return c.case_id === qCaseId; }))
+          || (qOrderId && loadedCases.find(function (c) { return c.order_id === qOrderId; }))
+          || loadedCases[0];
 
         if (initial) {
           select.value = initial.case_id;
           applyCaseToForm(initial);
         } else if (qOrderId) {
           document.getElementById('input-order-id').value = qOrderId;
-          syncContextBadges();
+          syncCompareLink();
         }
       } catch (err) {
-        document.getElementById('runner-api-pill').textContent = 'API Offline';
+        var errBanner = document.getElementById('runner-error-banner');
+        if (errBanner) {
+          errBanner.textContent = 'Failed to load backend API (' + err.message + '). Start uvicorn src.api.main:app';
+          errBanner.classList.remove('hidden');
+        }
+        var sel = document.getElementById('case-select');
+        if (sel) sel.innerHTML = '<option value="">Backend API unavailable</option>';
       }
     }
 
-    window.addEventListener('DOMContentLoaded', function () {
-      initRunnerPage();
-
+    function initRunner3DCanvas() {
       var canvas = document.getElementById('runner-3d-canvas');
-      if (!canvas || typeof THREE === 'undefined') return;
+      if (!canvas || typeof THREE === 'undefined' || canvas._runner3dInitialized) return;
+      canvas._runner3dInitialized = true;
       try {
+        var w = canvas.clientWidth || 560;
+        var h = canvas.clientHeight || 320;
         var scene = new THREE.Scene();
-        var camera = new THREE.PerspectiveCamera(45, canvas.clientWidth / (canvas.clientHeight || 320), 0.1, 100);
+        var camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
         camera.position.set(0, 0.9, 7.0);
         var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
-        renderer.setSize(canvas.clientWidth, canvas.clientHeight || 320);
+        renderer.setSize(w, h, false);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+        window.addEventListener('resize', function () {
+          var nw = canvas.clientWidth;
+          var nh = canvas.clientHeight || 320;
+          if (nw > 0 && nh > 0) {
+            camera.aspect = nw / nh;
+            camera.updateProjectionMatrix();
+            renderer.setSize(nw, nh, false);
+          }
+        });
 
         scene.add(new THREE.AmbientLight(0xffffff, 0.75));
         var dl = new THREE.DirectionalLight(0x91a7ff, 1.1);
@@ -603,7 +645,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         runnerGroup = new THREE.Group();
         scene.add(runnerGroup);
-        buildRunnerGraph('hybrid');
+        buildRunnerGraph(selectedArch || 'hybrid');
 
         function animate() {
           requestAnimationFrame(animate);
@@ -616,6 +658,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         }
         animate();
       } catch (err) {}
+    }
+
+    window.addEventListener('DOMContentLoaded', function () {
+      initRunnerPage();
     });
   </script>
 
